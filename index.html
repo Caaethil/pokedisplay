@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sprite shuffle</title>
+<meta name="theme-color" content="#17131f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -12,14 +16,23 @@ body{background:#17131f;color:#f4f0fa;font:16px/1.3 system-ui,sans-serif;overscr
 main{height:100dvh;max-width:520px;margin:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 #stage{flex:1 1 0;min-height:120px;container-type:size;display:grid;place-items:center}
 canvas{width:min(100cqw,100cqh);aspect-ratio:1;background:#000;border-radius:12px;image-rendering:pixelated}
-#status{margin:0;height:2.6em;display:grid;place-items:center;text-align:center;overflow:hidden;font-size:15px}
+#status{margin:0;height:2.6em;display:grid;align-items:center;overflow:hidden;font-size:15px}
 .set{display:grid;grid-template-columns:auto 1fr 3.4em;gap:2px 10px;align-items:center}
 .set output{text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:36px;margin:0;accent-color:#ffd23f}
+.now{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}
+#left{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{grid-column:1/3;height:6px;border-radius:3px;background:#2c2539;overflow:hidden}
+#fill{height:100%;width:0;background:#ffd23f}
+#who,#dark{padding:0 6px!important;height:44px;font:inherit;font-size:15px;line-height:1.1;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;cursor:pointer;padding:0 8px}
+#who[aria-pressed=true],#dark[aria-pressed=true]{border-color:#ffd23f;color:#ffd23f}
+.trio{display:grid;grid-template-columns:1fr auto 6em;gap:8px}
 .pair{display:grid;grid-template-columns:1fr 6.6em;gap:8px}
 select,.secs{width:100%;height:44px;font:inherit;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;padding:0 10px}
 .secs{display:flex;align-items:center;gap:4px}
-.secs input{width:100%;height:42px;font:inherit;color:inherit;background:none;border:0;outline:0;text-align:right;appearance:textfield}
+.secs{padding:0 8px;gap:3px}
+.secs small{font-size:13px}
+.secs input{padding:0;width:100%;height:42px;font:inherit;color:inherit;background:none;border:0;outline:0;text-align:right;appearance:textfield}
 .secs:focus-within{outline:3px solid #7fd4ff;outline-offset:2px}
 .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .keys button{aspect-ratio:1;max-height:72px;width:100%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 13px/1 system-ui,sans-serif;color:inherit;border:1px solid #6b5f80;background:#2c2539;border-radius:12px;cursor:pointer;touch-action:manipulation}
@@ -29,7 +42,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .keys [aria-pressed=true]{border-color:#ffd23f;color:#ffd23f}
 button:disabled,select:disabled{opacity:.4}
 :focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
-@media(orientation:landscape) and (max-height:520px){main{max-width:none;display:grid;grid-template-columns:100dvh 1fr;align-content:center}#stage{grid-row:1/9;height:calc(100dvh - 20px)}}
+@media(orientation:landscape) and (max-height:520px){main{max-width:none;display:grid;grid-template-columns:100dvh 1fr;align-content:center}#stage{grid-row:1/10;height:calc(100dvh - 20px)}}
 dialog{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17131f;color:inherit}
 dialog[open]{display:flex;flex-direction:column}
 dialog header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
@@ -42,7 +55,7 @@ dialog header{display:flex;align-items:center;justify-content:space-between;padd
 <body>
 <main>
 <div id="stage"><canvas id="view" width="32" height="32" role="img" aria-label="What the display is showing"></canvas></div>
-<p id="status" role="status">Close the iDotMatrix app, then tap Start.</p>
+<div class="now"><p id="status" role="status">Close the iDotMatrix app, then tap Start.</p><div id="left" role="timer" aria-live="off"></div><div class="bar"><div id="fill"></div></div></div>
 <div class="set">
 <label for="light">Lightness</label><input id="light" type="range" min="-75" max="75" step="5" value="0"><output id="lightNow" for="light"></output>
 <label for="depth">Intensity</label><input id="depth" type="range" min="0" max="100" step="5" value="50"><output id="depthNow" for="depth"></output>
@@ -56,11 +69,16 @@ dialog header{display:flex;align-items:center;justify-content:space-between;padd
 <option value="387-493">387 to 493 (Sinnoh)</option>
 <option value="494-649">494 to 649 (Unova)</option>
 </select>
-<label class="secs"><input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="15" aria-label="Seconds each">sec</label>
+<label class="secs"><small>Show</small><input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="15" aria-label="Seconds each">s</label>
+</div>
+<div class="trio">
+<button id="who" aria-pressed="false">Who's That Pokémon?</button>
+<button id="dark" aria-pressed="false" disabled>Silhouette</button>
+<label class="secs"><small>Name</small><input id="reveal" type="number" inputmode="numeric" min="3" max="60" value="5" aria-label="Name reveal time in seconds">s</label>
 </div>
 <div class="keys">
 <button id="go" aria-label="Connect and start"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg><span>Start</span></button>
-<button id="skip" aria-label="Next Pokémon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="currentColor"/><path d="M19 5v14"/></svg><span>Next</span></button>
+<button id="skip" aria-label="Skip to the next change" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="currentColor"/><path d="M19 5v14"/></svg><span>Next</span></button>
 <button id="test" aria-label="Preview one here, without the display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
 <button id="colour" aria-label="Coloured backgrounds" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/></svg><span>BG</span></button>
 <button id="all" aria-label="See all the crops"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><span>Gallery</span></button>
@@ -117,15 +135,16 @@ function lzwDecode(data, minBits, count) {
 }
 
 // The 32 row colours of a Pokemon's background, from top to bottom.
-function backgroundOf(id) {
-  if ($('colour').getAttribute('aria-pressed') === 'false') return new Array(SIZE).fill(0);
+function backgroundOf(id, always) {
+  if (!always && $('colour').getAttribute('aria-pressed') === 'false') return new Array(SIZE).fill(0);
   const v = i => parseInt(BACKGROUNDS.substr((id - 1) * 12 + i * 2, 2), 16);
   return Array.from({ length: SIZE }, (_, y) => [0, 1, 2].reduce((c, k) =>
     c << 8 | Math.floor(v(k) + (v(k + 3) - v(k)) * y / (SIZE - 1) + 0.5), 0));
 }
 
 // Returns the 32x32 crop of every frame over the background: [{px: Uint32Array of 0xRRGGBB, ms}]
-function readGif(b, cropX, cropY, back) {
+// With dark set, every sprite pixel is black, for guessing.
+function readGif(b, cropX, cropY, back, dark) {
   if (String.fromCharCode(b[0], b[1], b[2]) !== 'GIF') throw new Error('not a GIF');
   const u16 = p => b[p] | b[p + 1] << 8, W = u16(6), H = u16(8);
   let p = 13, global = null;
@@ -151,7 +170,7 @@ function readGif(b, cropX, cropY, back) {
     const px = new Uint32Array(SIZE * SIZE);
     for (let y = 0; y < SIZE; y++) px.fill(back[y], y * SIZE, (y + 1) * SIZE);
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const sx = x + cropX, sy = y + cropY;
-      if (sx >= 0 && sy >= 0 && sx < W && sy < H && screen[sy * W + sx] >= 0) px[y * SIZE + x] = screen[sy * W + sx]; }
+      if (sx >= 0 && sy >= 0 && sx < W && sy < H && screen[sy * W + sx] >= 0) px[y * SIZE + x] = dark ? 0 : screen[sy * W + sx]; }
     const last = frames[frames.length - 1];
     if (last && last.px.every((v, i) => v === px[i])) last.ms += ms; else frames.push({ px, ms });
     if (disposal === 2) { for (let y = y0; y < Math.min(H, y0 + h); y++) screen.fill(-1, y * W + x0, y * W + Math.min(W, x0 + w)); }
@@ -229,9 +248,67 @@ function correct(frames) {
   const t = Array.from({ length: 256 }, (_, v) => Math.round(255 * lift((v / 255) ** gamma))), out = [];
   for (const f of frames) {
     const px = f.px.map(v => t[v >> 16] << 16 | t[v >> 8 & 255] << 8 | t[v & 255]), last = out[out.length - 1];
+    if (last && last.x === f.x && last.px.every((v, i) => v === px[i])) last.ms += f.ms; else out.push({ ...f, px });
+  }
+  return out;
+}
+
+// ---------- name banner ----------
+const NAMES = "Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect".split(',');
+// One pixel font for every name: 5 rows per letter, '#' is lit.
+const FONT = { "A": '.#./#.#/###/#.#/#.#', "B": '##./#.#/##./#.#/##.', "C": '.##/#../#../#../.##', "D": '##./#.#/#.#/#.#/##.', "E": '###/#../##./#../###', "F": '###/#../##./#../#..', "G": '.##/#../#.#/#.#/.##', "H": '#.#/#.#/###/#.#/#.#', "I": '#/#/#/#/#', "J": '..#/..#/..#/#.#/.#.', "K": '#.#/#.#/##./#.#/#.#', "L": '#../#../#../#../###', "M": '#...#/##.##/#.#.#/#...#/#...#', "N": '#..#/##.#/#.##/#..#/#..#', "O": '.#./#.#/#.#/#.#/.#.', "P": '##./#.#/##./#../#..', "Q": '.#./#.#/#.#/###/.##', "R": '##./#.#/##./#.#/#.#', "S": '.##/#../.#./..#/##.', "T": '###/.#./.#./.#./.#.', "U": '#.#/#.#/#.#/#.#/###', "V": '#.#/#.#/#.#/#.#/.#.', "W": '#...#/#...#/#.#.#/##.##/#...#', "X": '#.#/#.#/.#./#.#/#.#', "Y": '#.#/#.#/.#./.#./.#.', "Z": '###/..#/.#./#../###', "2": '##./..#/.#./#../###', ".": '././././#', "'": '#/#/././.', "-": '../../##/../..', " ": '././././.', "♀": '.#./#.#/.#./###/.#.', "♂": '.##/..#/.#./#.#/.#.' };
+// The banner sits at the bottom, except for these, where it would hide the face.
+const BANNER_ON_TOP = new Set([32,41,43,74,98,137,138,139,166,168,170,172,174,187,191,221,237,251,270,316,329,351,353,399,410,416,420,433,435,477,489,524,546,557,564,568,600,618,632]);
+const BANNER = { rows: 7, box: 0x000000, text: 0xffffff, room: 30, hold: 1000, step: 60 };
+
+function lettering(name) {
+  const lit = []; let x = 0;
+  for (const c of name.toUpperCase()) {
+    const rows = FONT[c].split('/');
+    rows.forEach((row, y) => [...row].forEach((v, k) => { if (v === '#') lit.push([x + k, y]); }));
+    x += rows[0].length + 1;
+  }
+  return { lit, width: x - 1 };
+}
+
+// Adds the banner position to each frame. A name that fits is centred and still. A longer one
+// waits, slides one pixel at a time until its end shows, then waits again.
+function withName(frames, id, wanted) {
+  const { width } = lettering(NAMES[id - 1]), over = width - BANNER.room;
+  if (over <= 0) return frames.map(f => ({ ...f, x: 1 + Math.floor(-over / 2) }));
+  const slid = BANNER.hold + over * BANNER.step, total = Math.min(12000, Math.max(slid + 1500, wanted));
+  const edges = new Set([0]), starts = []; let at = 0;
+  for (let i = 0; at < total; i = (i + 1) % frames.length) { starts.push([at, frames[i].px]); edges.add(at); at += frames[i].ms; }
+  for (let k = 0; k < over; k++) edges.add(BANNER.hold + k * BANNER.step);
+  // Very short frames play wrongly on many displays, so nearby changes share one frame.
+  const times = []; for (const t of [...edges].sort((a, b) => a - b)) if (!times.length || (t - times[times.length - 1] >= 30 && total - t >= 30)) times.push(t);
+  let n = 0;
+  return times.map((t, i) => {
+    const end = times[i + 1] ?? total;
+    while (n + 1 < starts.length && starts[n + 1][0] < t + 30) n++;
+    const moved = t + 30 <= BANNER.hold ? 0 : Math.min(over, Math.floor((t + 30 - BANNER.hold) / BANNER.step) + 1);
+    return { px: starts[n][1], ms: end - t, x: 1 - moved };
+  });
+}
+
+// Draws the banner last, so Lightness and Intensity never change how it looks.
+function stamp(frames, id) {
+  if (frames[0].x === undefined) return frames;
+  const { lit } = lettering(NAMES[id - 1]), y0 = BANNER_ON_TOP.has(id) ? 0 : SIZE - BANNER.rows, out = [];
+  for (const f of frames) {
+    const px = f.px.slice(); px.fill(BANNER.box, y0 * SIZE, (y0 + BANNER.rows) * SIZE);
+    for (const [x, y] of lit) { const at = f.x + x; if (at >= 1 && at <= BANNER.room) px[(y0 + 1 + y) * SIZE + at] = BANNER.text; }
+    const last = out[out.length - 1];
     if (last && last.px.every((v, i) => v === px[i])) last.ms += f.ms; else out.push({ px, ms: f.ms });
   }
   return out;
+}
+
+// Starts the loop part way through, so the name appears without the animation jumping back.
+function from(frames, ms) {
+  const loop = frames.reduce((n, f) => n + f.ms, 0); let t = ms % loop, i = 0;
+  while (t >= frames[i].ms) { t -= frames[i].ms; i = (i + 1) % frames.length; }
+  return [...frames.slice(i), ...frames.slice(0, i)];
 }
 
 // ---------- display protocol ----------
@@ -327,7 +404,7 @@ function* endlessShuffle(ids) {
 }
 
 // ---------- page ----------
-async function loadFrames(id) {
+async function loadFrames(id, dark = false) {
   const url = URL_BASE + id + '.gif';
   let store = null, reply = null;
   try { store = await caches.open('sprites'); reply = await store.match(url); } catch { /* no cache here */ }
@@ -336,7 +413,7 @@ async function loadFrames(id) {
     if (!reply.ok) throw new Error('download failed (' + reply.status + ')');
     try { await store?.put(url, reply.clone()); } catch { /* full */ }
   }
-  return readGif(new Uint8Array(await reply.arrayBuffer()), ...CROPS[id - 1], backgroundOf(id));
+  return readGif(new Uint8Array(await reply.arrayBuffer()), ...CROPS[id - 1], backgroundOf(id, dark), dark);  // a silhouette always needs a coloured background
 }
 let playing = 0;
 async function play(frames) {
@@ -360,10 +437,27 @@ function setRunning(on) {
   $('go').classList.toggle('on', on); $('go').setAttribute('aria-label', on ? 'Stop' : 'Connect and start');
   $('go').lastElementChild.textContent = on ? 'Stop' : 'Start';
   $('test').disabled = $('range').disabled = on; $('skip').disabled = !on;
+  if (!on) change = null;
+  tick();
   if (on) keepAwake(); else { lock?.release().catch(() => {}); lock = null; }
 }
 const ids = () => { const [a, b] = $('range').value.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); };
 const seconds = () => Math.min(3600, Math.max(15, Number($('secs').value) || 15));
+
+const revealTime = () => Math.min(60, Math.max(3, Number($('reveal').value) || 5));
+const whoMode = () => $('who').getAttribute('aria-pressed') === 'true';
+// Silhouettes only ever apply inside the guessing mode, whatever the toggle says.
+const silhouettes = () => whoMode() && $('dark').getAttribute('aria-pressed') === 'true';
+
+// Countdown to the next change: { at, from, name } while something is on the display.
+let change = null;
+function tick() {
+  if (!change) { $('left').textContent = ''; $('fill').style.width = '0'; return; }
+  const now = performance.now(), left = change.at - now;
+  $('left').textContent = (change.name ? 'Name' : 'Next') + (left > 0 ? ' in ' + Math.ceil(left / 1000) + ' s' : '...');
+  $('fill').style.width = Math.min(100, Math.max(0, (now - change.from) / (change.at - change.from) * 100)) + '%';
+}
+setInterval(() => { if (running) tick(); }, 200);
 
 async function start() {
   if (!navigator.bluetooth) {
@@ -376,24 +470,31 @@ async function start() {
   } catch (error) { say(error.name === 'NotFoundError' ? 'No display chosen. Is it on, and the iDotMatrix app closed?' : 'Bluetooth: ' + error.message); return; }
   const me = ++run, alive = () => me === run;
   setRunning(true); say('Connecting to ' + device.name + '...');
-  let shown = null, speed = 5000, current = null, misses = 0;
-  // Uploads one animation, retrying if needed. True once shown, false if given up or stopped.
-  const send = async (id, frames) => {
-    const gif = writeGif(correct(frames));
+  let shown = null, sent = 0, speed = 5000, current = null, misses = 0;
+  // One turn is { id, named, frames }. In Who's That Pokemon? mode each one gets two turns.
+  const title = turn => turn.named ? '#' + turn.id + ' ' + NAMES[turn.id - 1] : whoMode() ? "Who's that Pokémon?" : '#' + turn.id + ' ' + NAMES[turn.id - 1];
+  const lasts = turn => (turn.named ? revealTime() : seconds()) * 1000;
+  const load = async turn => { turn.frames = await loadFrames(turn.id, !turn.named && silhouettes()); };
+  const look = turn => turn.named ? withName(turn.same ? from(turn.frames, performance.now() - sent) : turn.frames, turn.id, lasts(turn) + 2000) : turn.frames;
+  // Uploads one turn, retrying if needed. True once shown, false if given up or stopped.
+  const send = async turn => {
     for (let failures = 0; alive() && failures < 5;) {
       try { await inTurn(openPipe); }
       catch (error) { if (error.fatal) throw error; if (!alive()) return false; say('Lost the display (' + error.message + '). Trying again...'); await pause(5000); continue; }
-      const began = performance.now();
+      await load(turn);  // the toggles may have changed since it was prepared
+      const frames = look(turn), gif = writeGif(stamp(correct(frames), turn.id)), began = performance.now();
       try {
         if (!await upload(gif, alive)) return false;
-        const took = Math.max(1, performance.now() - began); speed = gif.length / took * 1000; misses = 0; wayWorked = true;
-        say('#' + id + ' · ' + (canAnswer ? 'confirmed ' : 'sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + (took / 1000).toFixed(1) + ' s'
+        sent = performance.now();
+        const took = Math.max(1, sent - began); speed = gif.length / took * 1000; misses = 0; wayWorked = true;
+        say(title(turn) + ' · ' + (canAnswer ? 'confirmed ' : 'sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + (took / 1000).toFixed(1) + ' s'
           + (canAnswer && WAYS[way].quick ? ' (quick)' : ''));
+        play(stamp(frames, turn.id));
         return true;
       } catch (error) {
         if (!alive()) return false;
         failures++; misses++;
-        say('#' + id + ' failed (' + error.message + '). Trying again...');
+        say(title(turn) + ' · failed (' + error.message + '). Trying again...');
         if (!device.gatt.connected) pipe = null;
         else if (canAnswer && !everAnswered && failures > 3) { neverAnswers = true; way = 2; }
         else if (way < WAYS.length - 1 && misses > (wayWorked ? 1 : 0)) { way++; wayWorked = false; misses = 0; }
@@ -403,26 +504,33 @@ async function start() {
     }
     return false;
   };
+  // Waits for the current turn to finish, then shows this one.
+  const take = async turn => {
+    let size; const measure = async () => { await load(turn); size = writeGif(stamp(correct(look(turn)), turn.id)).length; };
+    await measure();
+    while (alive() && shown !== null) {
+      if (turn.named && !whoMode()) return;  // the mode was switched off while waiting
+      change = { from: shown, at: shown + lasts(current), name: turn.named }; tick();
+      if (!reason) await pause(change.at - size / speed * 1000 - performance.now());
+      const why = reason; reason = null;
+      if (why === 'time') continue;     // a time or the mode changed: work out the wait again
+      if (why !== 'again') break;       // time is up, or Next was tapped
+      await send({ ...current, same: false });  // the look changed: resend this one
+      await measure();
+    }
+    reason = null;
+    if (!alive()) return;
+    if (await send(turn)) { shown = performance.now(); current = turn; }
+    if (reason === 'next') reason = null;  // tapped while this one was already on its way
+  };
   try {
     for (const id of endlessShuffle(ids())) {
-      let frames, size;
-      const prepare = async () => { frames = await loadFrames(id); size = writeGif(correct(frames)).length; };
-      try { await prepare(); }
+      try { await loadFrames(id); }
       catch (error) { if (!alive()) return; say('Skipped #' + id + ': ' + error.message); await pause(3000); if (!alive()) return; continue; }
-      while (alive() && shown !== null) {
-        if (!reason) await pause(shown + seconds() * 1000 - size / speed * 1000 - performance.now());
-        const why = reason; reason = null;
-        if (why === 'time') continue;     // the seconds changed: work out the wait again
-        if (why !== 'again') break;       // time is up, or Next was tapped
-        current.frames = await loadFrames(current.id);  // colour or background changed: resend this one
-        await send(current.id, current.frames); play(current.frames);
-        await prepare();
-      }
-      reason = null;
+      await take({ id, named: false });
       if (!alive()) return;
-      if (await send(id, frames)) { shown = performance.now(); current = { id, frames }; play(frames); }
+      if (whoMode() && current?.id === id) await take({ id, named: true, same: true });
       if (!alive()) return;
-      if (reason === 'next') reason = null;  // tapped while this one was already on its way
     }
   } catch (error) { if (alive()) { say(error.message); device = null; } }
   finally { if (alive()) { run++; setRunning(false); } }
@@ -431,8 +539,15 @@ function stop() { run++; wake(); setRunning(false); device?.gatt.disconnect(); p
 
 let previewed = null;
 async function preview(id) {
-  try { say('Loading #' + id + '...'); play(await loadFrames(id)); previewed = id; say('#' + id + ' · preview only'); }
-  catch (error) { say('Could not load #' + id + ': ' + error.message); }
+  try {
+    say('Loading...'); previewed = id;
+    if (whoMode()) {  // a short round: guess first, then the name
+      play(await loadFrames(id, silhouettes())); say("Who's that Pokémon? · preview only");
+      const mine = playing; await sleep(3000); if (mine !== playing || running) return;
+      play(stamp(withName(await loadFrames(id), id, 5000), id));
+    } else play(await loadFrames(id));
+    say('#' + id + ' ' + NAMES[id - 1] + ' · preview only');
+  } catch (error) { say('Could not load #' + id + ': ' + error.message); }
 }
 $('go').onclick = () => running ? stop() : start();
 $('skip').onclick = () => nudge('next');
@@ -443,6 +558,18 @@ $('colour').onclick = () => {
   if (running) nudge('again'); else if (previewed) preview(previewed);
 };
 $('secs').onchange = () => { $('secs').value = seconds(); keep('secs', seconds()); if (running) nudge('time'); };
+$('reveal').onchange = () => { $('reveal').value = revealTime(); keep('reveal', revealTime()); if (running) nudge('time'); };
+$('who').onclick = () => {
+  const on = !whoMode(), wasDark = silhouettes();
+  $('who').setAttribute('aria-pressed', on); $('dark').disabled = !on; keep('who', on);
+  // On: start a fresh round. Off: a silhouette must turn back into the normal picture at once.
+  if (running) nudge(on ? 'next' : wasDark ? 'again' : 'time'); else if (previewed) preview(previewed);
+};
+$('dark').onclick = () => {
+  const on = $('dark').getAttribute('aria-pressed') === 'false';
+  $('dark').setAttribute('aria-pressed', on); keep('dark', on);
+  if (running) nudge('again'); else if (previewed) preview(previewed);
+};
 $('range').onchange = () => keep('range', $('range').value);
 const label = () => { $('depthNow').textContent = $('depth').value + '%'; const v = Number($('light').value); $('lightNow').textContent = (v > 0 ? '+' : '') + v; };
 for (const name of ['light', 'depth']) {
@@ -450,7 +577,9 @@ for (const name of ['light', 'depth']) {
   $(name).onchange = () => { keep(name, $(name).value); if (running) nudge('again'); };
 }
 try { kept.depth ??= localStorage.getItem('depth'); } catch { /* from an earlier version */ }
-for (const name of ['secs', 'range', 'depth', 'light']) if (kept[name]) $(name).value = kept[name];
+for (const name of ['secs', 'reveal', 'range', 'depth', 'light']) if (kept[name]) $(name).value = kept[name];
+if (kept.who) { $('who').setAttribute('aria-pressed', true); $('dark').disabled = false; }
+if (kept.dark) $('dark').setAttribute('aria-pressed', true);
 if (kept.colour === false) $('colour').setAttribute('aria-pressed', false);
 label();
 
@@ -508,7 +637,10 @@ $('zip').onclick = async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   if (!running) say('Saved ' + files.length + ' crops to crops.zip.' + (failed.length ? ' Could not load: #' + failed.join(', #') : ''));
 };
-window.__test = { correct, readGif, writeGif, packets, endlessShuffle, CROPS, backgroundOf };
+// Lets the installed app open without a connection, and asks the phone not to clear saved sprites.
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+navigator.storage?.persist?.().catch(() => {});
+window.__test = { withName, stamp, from, NAMES, lettering, BANNER_ON_TOP, loadFrames, correct, readGif, writeGif, packets, endlessShuffle, CROPS, backgroundOf };
 }
 </script>
 </body>
