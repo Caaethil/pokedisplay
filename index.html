@@ -304,17 +304,20 @@ function withName(frames, id, wanted) {
     x: 1 - (f.at <= BANNER.hold ? 0 : Math.min(over, Math.floor((f.at - BANNER.hold) / BANNER.step) + 1)) }));
 }
 
-// Two rows at the bottom: a grey border, then a bar that fills until the name appears. The whole
-// bar is one colour at a time. done and whole are the time gone and the full wait, in ms.
-const BAR = { border: 0x6e6e6e, empty: 0x000000, colours: [[0.5, 0x8cf07a], [0.8, 0xffd93b], [1, 0xf03c3c]] };
+// The bottom row is a bar that fills until the name appears. The whole bar is one colour at a
+// time, blending smoothly from light green through yellow to red as it fills. done and whole are
+// the time gone and the full wait, in ms.
+const BAR = { empty: 0x484848, colours: [0x8cf07a, 0xffd93b, 0xf03c3c], shades: 64 };
+function barColour(part) {
+  const at = Math.min(1, Math.round(part * BAR.shades) / BAR.shades) * (BAR.colours.length - 1), n = Math.min(BAR.colours.length - 2, Math.floor(at));
+  const mix = shift => { const a = BAR.colours[n] >> shift & 255, b = BAR.colours[n + 1] >> shift & 255; return Math.round(a + (b - a) * (at - n)) << shift; };
+  return mix(16) | mix(8) | mix(0);
+}
 function withBar(frames, done, whole, length, gap) {
-  const moments = []; for (let k = 1; k < SIZE; k++) moments.push(k / SIZE * whole - done);
-  for (const [part] of BAR.colours) moments.push(part * whole - done);
+  const moments = Array.from({ length: BAR.shades }, (_, k) => (k + 1) / BAR.shades * whole - done);
   return timeline(frames, length, moments, gap).map(f => {
-    const part = Math.min(1, (done + f.at) / whole), px = f.px.slice(), lit = Math.min(SIZE, Math.floor(part * SIZE) + 1);
-    const colour = BAR.colours.find(c => part < c[0])?.[1] ?? BAR.colours[BAR.colours.length - 1][1];
-    px.fill(BAR.border, (SIZE - 2) * SIZE, (SIZE - 1) * SIZE);
-    px.fill(BAR.empty, (SIZE - 1) * SIZE); px.fill(colour, (SIZE - 1) * SIZE, (SIZE - 1) * SIZE + lit);
+    const part = Math.min(1, (done + f.at) / whole), px = f.px.slice(), row = (SIZE - 1) * SIZE;
+    px.fill(BAR.empty, row); px.fill(barColour(part), row, row + Math.min(SIZE, Math.floor(part * SIZE) + 1));
     return { px, ms: f.ms };
   });
 }
