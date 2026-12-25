@@ -20,6 +20,7 @@ button:disabled{opacity:.45}
 :focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px}
 .tick input{width:24px;height:24px;accent-color:#ffd23f}
+#depth{padding:0;accent-color:#ffd23f}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:14px}
 #grid a{color:inherit;text-decoration:none;text-align:center;font-size:14px;min-height:104px}
@@ -44,6 +45,8 @@ small{display:block;margin-top:18px;color:#c3b8d4;font-size:15px}
 <option value="494-649">494 to 649 (Unova)</option>
 </select>
 <label class="tick"><input id="colour" type="checkbox" checked> Coloured backgrounds</label>
+<label for="depth">Colour strength on the display: <output id="depthNow"></output></label>
+<input id="depth" type="range" min="0" max="100" step="5" value="50">
 <label for="secs">Seconds each</label>
 <input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="60">
 <button id="test" style="margin-top:14px">Preview one here, without the display</button>
@@ -191,6 +194,20 @@ function writeGif(frames) {
   return new Uint8Array(out);
 }
 
+// ---------- colour correction ----------
+// LED panels tend to show mid-tones too bright, which looks washed out. Darken them before
+// sending; black and full brightness stay as they are. Only the display gets this version.
+function correct(frames) {
+  const gamma = 1 + 1.6 * $('depth').value / 100;
+  if (gamma === 1) return frames;
+  const t = Array.from({ length: 256 }, (_, v) => Math.round(255 * (v / 255) ** gamma)), out = [];
+  for (const f of frames) {
+    const px = f.px.map(v => t[v >> 16] << 16 | t[v >> 8 & 255] << 8 | t[v & 255]), last = out[out.length - 1];
+    if (last && last.px.every((v, i) => v === px[i])) last.ms += f.ms; else out.push({ px, ms: f.ms });
+  }
+  return out;
+}
+
 // ---------- display protocol ----------
 function crc32(data) {
   let c = -1;
@@ -326,38 +343,58 @@ async function start() {
   const me = ++run, alive = () => me === run, seconds = Math.min(3600, Math.max(15, Number($('secs').value) || 60));
   $('secs').value = seconds;
   setRunning(true); say('Connecting to ' + device.name + '...');
-  let shown = null, speed = 5000;
+  let shown = null, speed = 5000, current = null;
+  // Uploads one animation, retrying if needed. True once shown, false if given up or stopped.
+  const send = async (id, frames) => {
+    for (let failures = 0; alive() && failures < 4;) {
+      try { await openPipe(); }
+      catch (error) { if (error.fatal) throw error; if (!alive()) return false; say('Lost the display (' + error.message + '). Trying again...'); await pause(5000); continue; }
+      const gif = writeGif(correct(frames)), began = performance.now();
+      try {
+        if (!await upload(gif, alive)) return false;
+        const took = Math.max(1, performance.now() - began); speed = gif.length / took * 1000;
+        say('Showing #' + id + '. ' + (canAnswer ? 'Confirmed ' : 'Sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + (took / 1000).toFixed(1) + ' s.');
+        return true;
+      } catch (error) {
+        if (!alive()) return false;
+        failures++;
+        say('Upload of #' + id + ' failed (' + error.message + '). Trying again...');
+        if (canAnswer && !everAnswered && failures > 1) neverAnswers = true;
+        else if (failures > 1 && chunk < CHUNKS.length - 1) chunk++;
+        if (failures > 1 || !device.gatt.connected) { device.gatt.disconnect(); pipe = null; }
+        await pause(1500);
+      }
+    }
+    return false;
+  };
   try {
     for (const id of endlessShuffle(ids())) {
-      let frames, gif;
-      try { frames = await loadFrames(id); gif = writeGif(frames); }
+      let frames, size;
+      try { frames = await loadFrames(id); size = writeGif(correct(frames)).length; }
       catch (error) { if (!alive()) return; say('Skipped #' + id + ': ' + error.message); await pause(3000); if (!alive()) return; continue; }
-      if (shown !== null) await pause(shown + seconds * 1000 - gif.length / speed * 1000 - performance.now());
-      for (let failures = 0; alive() && failures < 4;) {
-        try { await openPipe(); }
-        catch (error) { if (error.fatal) throw error; if (!alive()) return; say('Lost the display (' + error.message + '). Trying again...'); await pause(5000); continue; }
-        const began = performance.now();
-        try {
-          if (!await upload(gif, alive)) return;
-          shown = performance.now(); speed = gif.length / Math.max(1, shown - began) * 1000;
-          play(frames);
-          say('Showing #' + id + '. ' + (canAnswer ? 'Confirmed ' : 'Sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + ((shown - began) / 1000).toFixed(1) + ' s.');
-          break;
-        } catch (error) {
-          if (!alive()) return;
-          failures++;
-          say('Upload of #' + id + ' failed (' + error.message + '). Trying again...');
-          if (canAnswer && !everAnswered && failures > 1) neverAnswers = true;
-          else if (failures > 1 && chunk < CHUNKS.length - 1) chunk++;
-          if (failures > 1 || !device.gatt.connected) { device.gatt.disconnect(); pipe = null; }
-          await pause(1500);
-        }
+      while (alive() && shown !== null) {
+        if (!redo) await pause(shown + seconds * 1000 - size / speed * 1000 - performance.now());
+        if (!redo || !alive()) break;
+        redo = false;  // the colour slider moved: send the same one again, keeping its turn
+        await send(current.id, current.frames);
       }
+      redo = false;
+      if (!alive()) return;
+      if (await send(id, frames)) { shown = performance.now(); current = { id, frames }; play(frames); }
       if (!alive()) return;
     }
   } catch (error) { if (alive()) { say(error.message); device = null; } }
   finally { if (alive()) { run++; setRunning(false); } }
 }
+let redo = false;
+const showDepth = () => { $('depthNow').textContent = $('depth').value + '%'; };
+try { const saved = localStorage.getItem('depth'); if (saved !== null) $('depth').value = saved; } catch { /* not kept */ }
+showDepth();
+$('depth').oninput = showDepth;
+$('depth').onchange = () => {
+  try { localStorage.setItem('depth', $('depth').value); } catch { /* not kept */ }
+  if (running) { redo = true; wake(); }
+};
 $('go').onclick = start;
 $('skip').onclick = () => { wake(); };
 $('stop').onclick = () => { run++; wake(); setRunning(false); device?.gatt.disconnect(); pipe = null; say('Stopped. The display may keep the last picture.'); };
@@ -420,7 +457,7 @@ $('zip').onclick = async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   if (!running) say('Saved ' + files.length + ' crops to crops.zip.' + (failed.length ? ' Could not load: #' + failed.join(', #') : ''));
 };
-window.__test = { readGif, writeGif, packets, endlessShuffle, CROPS, backgroundOf };
+window.__test = { correct, readGif, writeGif, packets, endlessShuffle, CROPS, backgroundOf };
 }
 </script>
 </body>
