@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite shuffle</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#17131f;color:#f4f0fa;font:17px/1.5 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:20px 16px 40px}
+h1{font-size:30px;line-height:1.1;margin:0 0 16px}
+canvas{display:block;width:100%;aspect-ratio:1;background:#000;border-radius:18px;border:10px solid #2c2539;image-rendering:pixelated}
+#status{min-height:3em;margin:14px 0;overflow-wrap:anywhere}
+label{display:block;margin:12px 0 4px}
+select,input,button{width:100%;min-height:48px;font:inherit;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;padding:8px 12px}
+button{font-weight:600;cursor:pointer}
+#go{background:#ffd23f;color:#17131f;border-color:#ffd23f}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+small{display:block;margin-top:18px;color:#c3b8d4;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sprite shuffle</h1>
+<canvas id="view" width="32" height="32" role="img" aria-label="What the display is showing"></canvas>
+<p id="status" role="status">Close the iDotMatrix app, then tap Connect.</p>
+<button id="go">Connect and start</button>
+<div class="row"><button id="skip" disabled>Next one</button><button id="stop" disabled>Stop</button></div>
+<label for="range">Pokémon to show</label>
+<select id="range">
+<option value="1-649">All 649</option>
+<option value="1-151">1 to 151 (Kanto)</option>
+<option value="152-251">152 to 251 (Johto)</option>
+<option value="252-386">252 to 386 (Hoenn)</option>
+<option value="387-493">387 to 493 (Sinnoh)</option>
+<option value="494-649">494 to 649 (Unova)</option>
+</select>
+<label for="secs">Seconds each</label>
+<input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="60">
+<button id="test" style="margin-top:14px">Preview one here, without the display</button>
+<small>Keep this page open and in front, with the phone near the display. The screen stays on while it runs, so plug the phone in and turn the brightness down.</small>
+</main>
+<script>
+{
+'use strict';
+const SIZE = 32;
+const URL_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/';
+// Left,top corner of the 32x32 crop for each Pokemon, in Pokedex order.
+const CROPS = '2,3;19,14;12,32;6,9;3,5;1,34;3,0;14,10;19,10;1,0;2,0;14,6;2,0;0,0;30,11;5,2;22,42;5,4;5,0;9,9;1,0;10,20;10,4;34,9;7,0;27,11;1,0;9,8;2,0;7,6;22,6;2,0;6,15;22,8;10,0;11,5;9,10;36,5;7,4;8,35;6,1;40,26;3,0;9,2;12,0;6,0;14,25;5,5;43,22;3,0;7,1;5,16;4,3;3,0;21,6;18,18;24,9;10,5;3,6;3,0;20,10;25,4;16,6;15,6;26,6;9,0;10,16;21,16;5,0;16,2;11,14;13,10;33,18;19,0;19,0;26,6;4,5;3,2;9,21;5,4;2,0;18,9;7,0;3,2;24,4;9,2;13,30;16,0;48,14;5,0;21,13;17,15;25,13;21,14;2,20;14,7;21,5;13,0;24,20;6,0;8,5;11,0;22,15;9,0;20,9;28,27;1,1;21,3;27,4;18,28;22,4;13,10;14,0;9,0;22,3;1,0;12,4;22,7;20,12;13,0;17,9;16,0;11,6;14,7;20,10;23,7;27,7;11,15;6,11;6,44;2,2;7,0;5,5;10,7;5,4;4,18;11,3;7,0;16,9;4,0;17,8;20,27;24,12;15,29;26,15;40,39;6,6;16,0;8,2;21,11;9,0;1,11;6,21;10,3;4,0;9,13;8,16;5,18;5,14;20,9;12,3;12,9;9,24;4,10;6,4;11,14;5,-2;15,16;37,17;15,17;21,17;6,2;2,0;9,0;4,0;1,22;2,0;6,11;7,0;3,0;5,1;5,17;7,0;18,14;26,2;10,27;11,34;10,0;14,11;2,1;-3,0;4,1;24,7;5,0;14,4;6,16;1,2;6,11;5,8;9,9;-3,0;11,8;2,16;2,3;15,5;4,0;28,6;10,17;5,0;10,9;5,2;21,1;11,0;14,20;19,2;-1,0;18,12;3,0;3,13;2,-3;7,22;9,0;7,0;17,0;10,4;16,26;0,14;8,0;1,5;11,22;9,0;20,14;14,0;13,27;15,1;2,0;23,17;0,4;11,0;1,22;11,2;15,5;26,11;33,3;4,12;2,19;9,5;12,2;38,53;18,46;2,13;5,4;16,14;8,1;1,0;19,3;17,3;7,10;10,1;12,13;7,0;5,2;13,0;3,8;2,7;8,0;15,13;12,0;14,4;6,0;7,0;23,13;1,0;6,2;24,8;1,0;3,2;14,0;24,0;-4,0;2,7;11,2;18,0;6,18;6,0;5,11;5,0;18,13;22,8;9,-2;11,5;3,0;4,0;14,5;8,6;16,13;17,13;2,13;5,0;8,0;10,8;6,0;36,8;0,0;15,2;16,4;5,1;6,10;3,0;5,12;2,0;5,0;13,8;10,1;6,8;1,10;11,5;13,2;16,26;25,3;36,32;8,5;4,23;3,14;2,9;14,7;4,2;3,0;16,21;12,11;13,0;19,6;20,6;11,10;12,8;15,3;6,20;22,17;10,0;10,22;17,2;14,8;4,0;19,13;14,6;13,14;8,2;16,4;3,4;13,11;8,0;19,11;4,16;8,0;9,0;15,8;10,2;1,0;16,15;11,20;0,0;13,17;4,0;11,3;8,2;6,0;10,30;15,1;6,14;-1,0;6,4;7,2;12,7;4,0;31,4;24,14;21,9;23,8;29,2;12,10;16,12;24,30;11,10;18,24;12,0;12,0;0,0;3,18;2,38;3,2;15,15;9,10;-1,0;14,6;30,3;3,0;6,6;12,14;10,0;7,3;6,0;19,10;5,0;7,0;4,3;-1,14;20,0;7,14;11,7;8,0;13,23;11,0;10,14;26,0;27,0;14,7;11,7;4,5;5,8;2,0;5,1;1,0;3,10;17,14;4,5;17,7;6,27;21,3;12,19;20,2;11,34;19,14;3,5;2,17;7,23;8,9;32,11;4,5;6,14;-1,5;4,0;17,13;12,7;13,0;25,9;7,2;8,0;7,4;16,0;16,6;27,0;28,8;7,8;10,5;27,6;23,4;17,19;12,15;20,7;29,16;12,18;30,12;19,26;15,4;32,3;33,21;22,23;13,6;20,41;6,16;16,6;26,21;28,8;3,4;13,4;16,20;28,18;1,16;28,11;5,0;11,14;12,3;3,2;5,6;25,6;33,3;32,10;7,7;10,0;8,1;30,22;2,0;1,5;12,18;7,0;11,0;39,3;2,0;8,12;27,18;0,7;2,8;17,8;11,0;9,6;4,5;4,3;15,7;18,0;9,18;5,0;18,19;5,0;18,6;7,0;12,1;6,0;27,32;2,0;8,7;6,2;3,3;1,9;-4,0;14,5;22,16;26,1;37,40;25,3;22,12;7,2;8,29;14,31;37,7;3,0;5,13;33,5;27,10;7,3;0,0;8,0;8,8;5,0;21,22;18,18;10,10;15,28;3,9;12,7;12,1;10,0;7,7;40,2;4,0;23,16;20,9;4,0;22,16;2,0;4,21;44,31;17,0;38,21;13,1;17,1;13,2;22,31;10,0;36,7;5,4;14,4;12,3;17,3;1,0;9,4;16,11;2,0;18,15;34,11;3,0;44,5;21,0;13,9;20,11;2,0;1,12;17,13;0,10;29,12;1,0;15,3;16,10;29,18;3,24;6,0;20,7;0,0;17,31;5,0;13,1;17,2;12,-6;1,13;12,11;1,1;6,14;0,0;16,6;26,36;3,0;11,10;12,16;0,0;20,1;20,13;8,0;2,21;16,3;5,24;17,11;31,35;13,15;30,12;10,0;6,4;20,12;1,9;16,38;15,17;14,10;29,2;4,-2;8,0;4,6;3,32;6,6;30,21;1,8;9,9;16,14;34,29;36,11;28,5;16,6;30,8;3,40;6,8;8,7;14,5'.split(';').map(p => p.split(',').map(Number));
+const WRITE = '0000fa02-0000-1000-8000-00805f9b34fb';
+const SERVICES = [0x00fa, 0xfa00, 0xae00, 0xfee9, 0xffe0, 0xfff0];
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const say = text => { $('status').textContent = text; };
+
+// ---------- GIF reading ----------
+function lzwDecode(data, minBits, count) {
+  const out = new Uint8Array(count), prefix = new Int16Array(4096), suffix = new Uint8Array(4096), stack = new Uint8Array(4097);
+  const clear = 1 << minBits, end = clear + 1;
+  for (let i = 0; i < clear; i++) suffix[i] = i;
+  let size = minBits + 1, next = clear + 2, old = -1, first = 0, bits = 0, have = 0, o = 0, pos = 0;
+  while (o < count) {
+    while (have < size) { if (pos >= data.length) return out; bits |= data[pos++] << have; have += 8; }
+    let code = bits & ((1 << size) - 1); bits >>>= size; have -= size;
+    if (code === clear) { size = minBits + 1; next = clear + 2; old = -1; continue; }
+    if (code === end) break;
+    if (old < 0) { out[o++] = first = suffix[code]; old = code; continue; }
+    const incoming = code; let n = 0;
+    if (code >= next) { stack[n++] = first; code = old; }
+    while (code >= clear) { stack[n++] = suffix[code]; code = prefix[code]; }
+    first = suffix[code]; stack[n++] = first;
+    while (n && o < count) out[o++] = stack[--n];
+    if (next < 4096) { prefix[next] = old; suffix[next++] = first; if (next === 1 << size && size < 12) size++; }
+    old = incoming;
+  }
+  return out;
+}
+
+// Returns the 32x32 crop of every frame on black: [{px: Uint32Array of 0xRRGGBB, ms}]
+function readGif(b, cropX, cropY) {
+  if (String.fromCharCode(b[0], b[1], b[2]) !== 'GIF') throw new Error('not a GIF');
+  const u16 = p => b[p] | b[p + 1] << 8, W = u16(6), H = u16(8);
+  let p = 13, global = null;
+  if (b[10] & 128) { global = p; p += 3 << (b[10] & 7) + 1; }
+  let screen = new Int32Array(W * H).fill(-1), frames = [], ms = 100, clearIndex = -1, disposal = 0;
+  const blocks = () => { const parts = []; let n = 0; while (b[p]) { parts.push(b.subarray(p + 1, p + 1 + b[p])); n += b[p]; p += b[p] + 1; } p++;
+    const all = new Uint8Array(n); n = 0; for (const x of parts) { all.set(x, n); n += x.length; } return all; };
+  while (p < b.length && b[p] !== 0x3b) {
+    if (b[p] === 0x21) {
+      const kind = b[p + 1]; p += 2; const d = blocks();
+      if (kind === 0xf9) { disposal = d[0] >> 2 & 7; ms = (d[1] | d[2] << 8) * 10 || 100; clearIndex = d[0] & 1 ? d[3] : -1; }
+      continue;
+    }
+    if (b[p] !== 0x2c) throw new Error('damaged GIF');
+    const x0 = u16(p + 1), y0 = u16(p + 3), w = u16(p + 5), h = u16(p + 7), flags = b[p + 9]; p += 10;
+    let pal = global; if (flags & 128) { pal = p; p += 3 << (flags & 7) + 1; }
+    const min = b[p++], idx = lzwDecode(blocks(), min, w * h);
+    const before = disposal === 3 ? screen.slice() : null;
+    const rows = []; if (flags & 64) for (const [s, st] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let y = s; y < h; y += st) rows.push(y);
+    for (let r = 0, i = 0; r < h; r++) { const y = y0 + (rows.length ? rows[r] : r);
+      for (let x = x0; x < x0 + w; x++, i++) { const c = idx[i];
+        if (c !== clearIndex && x < W && y < H) screen[y * W + x] = b[pal + c * 3] << 16 | b[pal + c * 3 + 1] << 8 | b[pal + c * 3 + 2]; } }
+    const px = new Uint32Array(SIZE * SIZE);
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const sx = x + cropX, sy = y + cropY;
+      if (sx >= 0 && sy >= 0 && sx < W && sy < H) px[y * SIZE + x] = Math.max(0, screen[sy * W + sx]); }
+    const last = frames[frames.length - 1];
+    if (last && last.px.every((v, i) => v === px[i])) last.ms += ms; else frames.push({ px, ms });
+    if (disposal === 2) { for (let y = y0; y < Math.min(H, y0 + h); y++) screen.fill(-1, y * W + x0, y * W + Math.min(W, x0 + w)); }
+    else if (before) screen = before;
+    disposal = 0; ms = 100; clearIndex = -1;
+  }
+  if (!frames.length) throw new Error('empty GIF');
+  return frames;
+}
+
+// ---------- GIF writing ----------
+function lzwEncode(idx, minBits) {
+  const out = [], clear = 1 << minBits, end = clear + 1;
+  let table = new Map(), next = clear + 2, size = minBits + 1, bits = 0, have = 0;
+  const put = c => { bits |= c << have; have += size; while (have >= 8) { out.push(bits & 255); bits >>>= 8; have -= 8; } };
+  put(clear); let cur = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const key = cur << 8 | idx[i], hit = table.get(key);
+    if (hit !== undefined) { cur = hit; continue; }
+    put(cur);
+    if (next < 4096) { table.set(key, next); if (next === 1 << size) size++; next++; }
+    else { put(clear); table = new Map(); next = clear + 2; size = minBits + 1; }
+    cur = idx[i];
+  }
+  put(cur); put(end); if (have) out.push(bits & 255);
+  return out;
+}
+
+function writeGif(frames) {
+  const colours = new Map([[0, 0]]);
+  for (const f of frames) for (const v of f.px) if (!colours.has(v)) colours.set(v, colours.size);
+  if (colours.size > 256) throw new Error('too many colours');
+  let depth = 2; while (1 << depth < colours.size) depth++;
+  const out = [...'GIF89a'].map(c => c.charCodeAt(0));
+  out.push(SIZE, 0, SIZE, 0, 0xf0 | depth - 1, 0, 0);
+  for (const v of colours.keys()) out.push(v >> 16, v >> 8 & 255, v & 255);
+  for (let i = colours.size; i < 1 << depth; i++) out.push(0, 0, 0);
+  out.push(0x21, 0xff, 11, ...[...'NETSCAPE2.0'].map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);
+  for (const f of frames) {
+    const cs = Math.min(65535, Math.round(f.ms / 10));
+    out.push(0x21, 0xf9, 4, 2 << 2, cs & 255, cs >> 8, 0, 0, 0x2c, 0, 0, 0, 0, SIZE, 0, SIZE, 0, 0, depth);
+    const data = lzwEncode(Array.from(f.px, v => colours.get(v)), depth);
+    for (let i = 0; i < data.length; i += 255) { const part = data.slice(i, i + 255); out.push(part.length, ...part); }
+    out.push(0);
+  }
+  out.push(0x3b);
+  return new Uint8Array(out);
+}
+
+// ---------- display protocol ----------
+function crc32(data) {
+  let c = -1;
+  for (const v of data) { c ^= v; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); }
+  return ~c >>> 0;
+}
+function packets(gif) {
+  const list = [], crc = crc32(gif);
+  for (let s = 0; s < gif.length; s += 4096) {
+    const part = gif.subarray(s, s + 4096), pk = new Uint8Array(part.length + 16), v = new DataView(pk.buffer);
+    v.setUint16(0, pk.length, true); pk[2] = 1; pk[4] = s ? 2 : 0;
+    v.setUint32(5, gif.length, true); v.setUint32(9, crc, true); pk[13] = 5; pk[15] = 13;
+    pk.set(part, 16); list.push(pk);
+  }
+  return list;
+}
+
+const within = (promise, ms, what) => {
+  let t; return Promise.race([promise, new Promise((_, no) => { t = setTimeout(() => no(new Error(what + ' timed out')), ms); })]).finally(() => clearTimeout(t));
+};
+let device = null, pipe = null, chunk = 0;
+const CHUNKS = [509, 180, 20];
+
+async function openPipe() {
+  if (pipe && device.gatt.connected) return pipe;
+  pipe = null;
+  const server = await within(device.gatt.connect(), 20000, 'Connecting');
+  for (const service of await within(server.getPrimaryServices(), 20000, 'Connecting')) {
+    try { return pipe = await service.getCharacteristic(WRITE); } catch { /* not in this service */ }
+  }
+  const error = new Error('This device has no iDotMatrix upload channel.'); error.fatal = true; throw error;
+}
+async function upload(gif, alive) {
+  const out = await openPipe(), size = CHUNKS[chunk];
+  for (const pk of packets(gif)) for (let i = 0; i < pk.length; i += size) {
+    if (!alive()) return false;
+    const piece = pk.slice(i, i + size);
+    await within(out.writeValueWithResponse ? out.writeValueWithResponse(piece) : out.writeValue(piece), 10000, 'Sending');
+  }
+  return true;
+}
+
+// ---------- order ----------
+function* endlessShuffle(ids) {
+  const order = [...ids]; let last = null;
+  for (;;) {
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    if (order.length > 1 && order[0] === last) { const j = 1 + Math.floor(Math.random() * (order.length - 1)); [order[0], order[j]] = [order[j], order[0]]; }
+    yield* order;
+    last = order[order.length - 1];
+  }
+}
+
+// ---------- page ----------
+async function loadFrames(id) {
+  const url = URL_BASE + id + '.gif';
+  let store = null, reply = null;
+  try { store = await caches.open('sprites'); reply = await store.match(url); } catch { /* no cache here */ }
+  if (!reply) {
+    reply = await within(fetch(url), 30000, 'Download');
+    if (!reply.ok) throw new Error('download failed (' + reply.status + ')');
+    try { await store?.put(url, reply.clone()); } catch { /* full */ }
+  }
+  return readGif(new Uint8Array(await reply.arrayBuffer()), ...CROPS[id - 1]);
+}
+let playing = 0;
+async function play(frames) {
+  const me = ++playing, g = $('view').getContext('2d'), image = g.createImageData(SIZE, SIZE);
+  for (let i = 0; me === playing; i = (i + 1) % frames.length) {
+    frames[i].px.forEach((v, k) => image.data.set([v >> 16, v >> 8 & 255, v & 255, 255], k * 4));
+    g.putImageData(image, 0, 0);
+    await sleep(frames[i].ms);
+  }
+}
+let run = 0, wake = () => {}, lock = null;
+async function keepAwake() {
+  try { if (run && running && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch { /* not offered */ }
+}
+let running = false;
+document.addEventListener('visibilitychange', keepAwake);
+const pause = ms => new Promise(r => { const t = setTimeout(r, Math.max(0, ms)); wake = () => { clearTimeout(t); r(); }; });
+
+function setRunning(on) {
+  running = on;
+  $('go').disabled = $('test').disabled = $('range').disabled = $('secs').disabled = on;
+  $('skip').disabled = $('stop').disabled = !on;
+  if (on) keepAwake(); else { lock?.release().catch(() => {}); lock = null; }
+}
+function ids() { const [a, b] = $('range').value.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); }
+
+async function start() {
+  if (!navigator.bluetooth) {
+    say(window.isSecureContext ? 'This browser has no Bluetooth support. Use Chrome on Android, or the Bluefy browser on iPhone.'
+      : 'Bluetooth only works when this page is opened from an https:// address.');
+    return;
+  }
+  try {
+    if (!device) device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'IDM-' }], optionalServices: SERVICES });
+  } catch (error) { say(error.name === 'NotFoundError' ? 'No display chosen. Check that it is on and the iDotMatrix app is closed.' : 'Bluetooth: ' + error.message); return; }
+  const me = ++run, alive = () => me === run, seconds = Math.min(3600, Math.max(15, Number($('secs').value) || 60));
+  $('secs').value = seconds;
+  setRunning(true); say('Connecting to ' + device.name + '...');
+  let shown = null, speed = 5000;
+  try {
+    for (const id of endlessShuffle(ids())) {
+      let frames, gif;
+      try { frames = await loadFrames(id); gif = writeGif(frames); }
+      catch (error) { if (!alive()) return; say('Skipped #' + id + ': ' + error.message); await pause(3000); if (!alive()) return; continue; }
+      if (shown !== null) await pause(shown + seconds * 1000 - gif.length / speed * 1000 - performance.now());
+      for (let failures = 0; alive() && failures < 4;) {
+        try { await openPipe(); }
+        catch (error) { if (error.fatal) throw error; if (!alive()) return; say('Lost the display (' + error.message + '). Trying again...'); await pause(5000); continue; }
+        const began = performance.now();
+        try {
+          if (!await upload(gif, alive)) return;
+          shown = performance.now(); speed = gif.length / Math.max(1, shown - began) * 1000;
+          play(frames);
+          say('Showing #' + id + '. Sent ' + Math.ceil(gif.length / 1024) + ' KB in ' + ((shown - began) / 1000).toFixed(1) + ' s.');
+          break;
+        } catch (error) {
+          if (!alive()) return;
+          failures++; if (chunk < CHUNKS.length - 1 && (device.gatt.connected || failures > 1)) chunk++;
+          say('Upload of #' + id + ' failed (' + error.message + '). Trying again...');
+          device.gatt.disconnect(); pipe = null; await pause(2000);
+        }
+      }
+      if (!alive()) return;
+    }
+  } catch (error) { if (alive()) { say(error.message); device = null; } }
+  finally { if (alive()) { run++; setRunning(false); } }
+}
+$('go').onclick = start;
+$('skip').onclick = () => { wake(); };
+$('stop').onclick = () => { run++; wake(); setRunning(false); device?.gatt.disconnect(); pipe = null; say('Stopped. The display may keep the last picture.'); };
+$('test').onclick = async () => {
+  const all = ids(), id = all[Math.floor(Math.random() * all.length)];
+  try { say('Loading #' + id + '...'); play(await loadFrames(id)); say('Preview of #' + id + ', as it will be cropped.'); }
+  catch (error) { say('Could not load #' + id + ': ' + error.message); }
+};
+window.__test = { readGif, writeGif, packets, endlessShuffle, CROPS };
+}
+</script>
+</body>
+</html>
