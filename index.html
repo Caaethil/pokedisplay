@@ -63,6 +63,7 @@ const CROPS = '1,6;9,18;16,33;5,2;3,1;3,33;3,1;8,16;11,5;1,2;2,5;14,15;1,3;0,1;2
 // Kept apart from CROPS, so moving a crop never disturbs its background.
 const BACKGROUNDS = 'fecdcbf0adacfecdcbf0adacfecdcbf0adacbfe9fe90d2f2bfe9fe90d2f29fe8ff75d0ebfec9e1f0a8cafbfe89e0e36ed5fffb8befe9dbdffdbec3f2fec9e1f0a8caecffb6cfe879e9ceffd4b0efdbdffdbec3f2bced88a3d36ed9d5fec0b9f2c7dcffa9c2ecc7dcffa9c2ecbdfcff83e7eddbdffdbec3f2d5fffb8befe9d9d5fec0b9f2e6ffcfbced88e2ffdba8f298dbdffdbec3f2f7d3ffe3b4eeb7f4ff7ddff0e9ceffd4b0effff7c2f0dd66fff7c2f0dd66fec9e1f0a8cafbfe89e0e36ee2ffdba8f298fff7c2f0dd669fe8ff75d0ebb7f4ff7ddff0bfe9fe90d2f2f7d3ffe3b4eec7ffd18ceea393f5a979da90fff7c2f0dd66fbfe89e0e36ef7d3ffe3b4eee6ffcfbced88d5fffb8befe9bfe9fe90d2f2bfe9fe90d2f2e2ffdba8f298e2ffdba8f298f7d3ffe3b4eebfe9fe90d2f2dbdffdbec3f2b8e1ff91c8f0f5c9ffddade7fff7c2f0dd669fe8ff75d0ebb8e1ff91c8f0dbdffdbec3f2d5fffb8befe9fbfe89e0e36efff7c2f0dd66fbfe89e0e36ee9ceffd4b0eff7d3ffe3b4eedbdffdbec3f2fec9e1f0a8cae2ffdba8f298fff7c2f0dd66e9ceffd4b0efe9ceffd4b0efdbdffdbec3f2fff7c2f0dd66fbfe89e0e36effdafbf2b8ecffdafbf2b8ecf7d3ffe3b4eee9ceffd4b0ef9fe8ff75d0ebd5fffb8befe9e6ffcfbced88e2ffdba8f298fec9e1f0a8caf7d3ffe3b4eee9ceffd4b0efd5fffb8befe9ecffb6cfe879fff7c2f0dd66e2ffdba8f298e2ffdba8f298ecffb6cfe879fff7c2f0dd66e2ffdba8f298e6ffcfbced88fff7c2f0dd66e2ffdba8f298dbdffdbec3f2fec9e1f0a8ca9fe8ff75d0ebe9ceffd4b0efc7ffd18ceea3bced88a3d36eb8e1ff91c8f0f7d3ffe3b4eefff7c2f0dd66e6ffcfbced88bfe9fe90d2f2bfe9fe90d2f29fe8ff75d0ebb7f4ff7ddff0e2ffdba8f298fbfe89e0e36efff7c2f0dd6693f5a979da90fff7c2f0dd66dbdffdbec3f2fecdcbf0adacfecec5f0aea2acffbd86e79ce6ffcfbced88c7dcffa9c2ecd5fffb8befe9fff7c2f0dd66fec9e1f0a8ca9fe8ff75d0ebf7d3ffe3b4eeb8e1ff91c8f0e9ceffd4b0efbfe9fe90d2f2e6ffcfbced88fff7c2f0dd66fec9e1f0a8cae6ffcfbced88b7f4ff7ddff0fec9e1f0a8cafec9e1f0a8cac7dcffa9c2ecc7ffd18ceea3e9ceffd4b0efffdafbf2b8ecd5fffb8befe9bdfcff83e7edfbfe89e0e36efec9e1f0a8cafff7c2f0dd66dbdffdbec3f2c7dcffa9c2ecfff7c2f0dd66e2ffdba8f298bdfcff83e7edecffb6cfe879c7ffd18ceea3fec9e1f0a8cadbdffdbec3f2dbdffdbec3f2b8e1ff91c8f0f7d3ffe3b4eef7d3ffe3b4eee2ffdba8f298fec9e1f0a8cafff7c2f0dd66c7ffd18ceea3d9d5fec0b9f2b7f4ff7ddff0e9ceffd4b0ef9fe8ff75d0ebd5fffb8befe9dbdffdbec3f2bdfcff83e7ede6ffcfbced88fec9e1f0a8cadafff198f0d1dbdffdbec3f2bdfcff83e7ede6ffcfbced88c7ffd18ceea3fff7c2f0dd66dbdffdbec3f2fec9e1f0a8cae9ceffd4b0ef93f5a979da90dbdffdbec3f2e9ceffd4b0effff7c2f0dd66fbfe89e0e36ef7d3ffe3b4eef7d3ffe3b4eed5fffb8befe9dbdffdbec3f2fec9e1f0a8cad5fffb8befe9fec9e1f0a8cadbdffdbec3f2bdfcff83e7edfff7c2f0dd66fff7c2f0dd66e2ffdba8f298ecffb6cfe879dafff198f0d1fff7c2f0dd66fff7c2f0dd66e2ffdba8f298fff7c2f0dd66fec9e1f0a8cafff7c2f0dd66e6ffcfbced88f5c9ffddade7e2ffdba8f298fff7c2f0dd66e6ffcfbced88e6ffcfbced88fec9e1f0a8cabdfcff83e7edd5fffb8befe9fff7c2f0dd66fbfe89e0e36eb7f4ff7ddff0bfe9fe90d2f2bfe9fe90d2f2bfe9fe90d2f2bfe9fe90d2f2d5fffb8befe9c7ffd18ceea3fff7c2f0dd66bdfcff83e7ed93f5a979da90ecffb6cfe879fff7c2f0dd66e2ffdba8f298e2ffdba8f298fff7c2f0dd66fbfe89e0e36efbfe89e0e36ee6ffcfbced88b8e1ff91c8f0fec9e1f0a8cae2ffdba8f298fec9e1f0a8cac7dcffa9c2ecdbdffdbec3f2c7dcffa9c2ec9fe8ff75d0eb93f5a979da90d5fffb8befe99fe8ff75d0ebfff7c2f0dd66ffdafbf2b8ecfff7c2f0dd66ffdafbf2b8eccfe879b5ce5f9fe8ff75d0ebfec9e1f0a8cadbdffdbec3f2dbdffdbec3f2f7d3ffe3b4eeb8e1ff91c8f0e9ceffd4b0efe9ceffd4b0effff7c2f0dd66fbfe89e0e36edafff198f0d1e2ffdba8f298fbfe89e0e36ec7ffd18ceea3fff7c2f0dd66bfe9fe90d2f293f5a979da90d5fffb8befe9e6ffcfbced88bfe9fe90d2f2fecdcbf0adacdbdffdbec3f2e9ceffd4b0efd5fffb8befe9f7d3ffe3b4eefff7c2f0dd66ecffb6cfe879e2ffdba8f298fff7c2f0dd66c7ffd18ceea3fecdcbf0adacffdab1efbd82fecdcbf0adacfec9e1f0a8cae6ffcfbced88b7f4ff7ddff0dbdffdbec3f2bdfcff83e7ede2ffdba8f298c7ffd18ceea3ffdafbf2b8ece6ffcfbced88bdfcff83e7edd5fffb8befe9dafff198f0d1d7fff690f0dd9fe8ff75d0ebd5fffb8befe9fff7c2f0dd66fff7c2f0dd66bfe9fe90d2f2bdfcff83e7edfff7c2f0dd66ffdafbf2b8ecfbfe89e0e36ee2ffdba8f298e2ffdba8f298e6ffcfbced88fff7c2f0dd66e9ceffd4b0effec9e1f0a8cab8e1ff91c8f0fec9e1f0a8cac7ffd18ceea3c7ffd18ceea3e9ceffd4b0efffdafbf2b8ececffb6cfe879d5fffb8befe9fff7c2f0dd66ffdafbf2b8ecfff7c2f0dd66f5c9ffddade7b7f4ff7ddff0e6ffcfbced88e2ffdba8f298e6ffcfbced88e9ceffd4b0efbfe9fe90d2f2e9ceffd4b0efdbdffdbec3f2fec9e1f0a8caffdafbf2b8ecfff7c2f0dd66cfe879b5ce5f93f5a979da90dbf3ffb4dbefe9ceffd4b0efdbdffdbec3f2fff7c2f0dd66fec9e1f0a8cad5fffb8befe9d5fffb8befe9ffdafbf2b8ecbdfcff83e7edc7ffd18ceea3dbdffdbec3f2e2ffdba8f298e6ffcfbced88fec9e1f0a8ca9fe8ff75d0ebe6ffcfbced88dbdffdbec3f2fff7c2f0dd66e2ffdba8f298fec9e1f0a8cae6ffcfbced88fec9e1f0a8caa8f2988ed77fcfe879b5ce5ffff7c2f0dd66f7d3ffe3b4eefff7c2f0dd66c7ffd18ceea3bced88a3d36efff7c2f0dd66fbfe89e0e36ee2ffdba8f298c7ffd18ceea3bfe9fe90d2f2e6ffcfbced88fff7c2f0dd66e2ffdba8f298fbfe89e0e36eecffb6cfe879fff7c2f0dd66e2ffdba8f2989fe8ff75d0ebfff7c2f0dd66e2ffdba8f298e6ffcfbced88fff7c2f0dd66ecffb6cfe879d5fffb8befe9fec9e1f0a8cae9ceffd4b0efc7ffd18ceea3e9ceffd4b0eff7d3ffe3b4eeffdafbf2b8ecb8e1ff91c8f0c7dcffa9c2ec9fe8ff75d0ebfff7c2f0dd66fff7c2f0dd66ffd2eff2afdbe2ffdba8f298e6ffcfbced88e2ffdba8f298d9d5fec0b9f2e9ceffd4b0eff7d3ffe3b4eed5fffb8befe9fff7c2f0dd66fbfe89e0e36efff7c2f0dd66e9ceffd4b0effbfe89e0e36ee2ffdba8f298fff7c2f0dd66bdfcff83e7edd7fff690f0ddffddecf0bdd4fec9e1f0a8cad5fffb8befe9c7ffd18ceea3dbdffdbec3f2cfe879b5ce5fdbdffdbec3f2fec9e1f0a8cafff3e6f1d6b8fde1d7ecc4b6bdfcff83e7edbfe9fe90d2f29fe8ff75d0ebe2ffdba8f298c7ffd18ceea3d5fffb8befe99fe8ff75d0ebe6ffcfbced88fff7c2f0dd66fff7c2f0dd66fbfe89e0e36ed5fffb8befe9bdfcff83e7edd5fffb8befe9fff7c2f0dd66fff7c2f0dd66dbdffdbec3f2e2ffdba8f298c7ffd18ceea3e2ffdba8f298fff3e6f1d6b8fbfe89e0e36efff7c2f0dd66e6ffcfbced88ffdafbf2b8ecfff7c2f0dd66fbfe89e0e36ee9ceffd4b0efdbe9ffbbcfefe2ffdba8f298e6ffcfbced88fff7c2f0dd66e2ffdba8f298fec9e1f0a8cafff7c2f0dd66fff7c2f0dd66fbfe89e0e36ee2ffdba8f298cfe879b5ce5fe2ffdba8f298fff7c2f0dd66bfe9fe90d2f2e2ffdba8f298fff7c2f0dd66f7d3ffe3b4eebfe9fe90d2f2cfe879b5ce5ffff3e6f1d6b8e9ceffd4b0effbfe89e0e36efff7c2f0dd66c7ffd18ceea3e6ffcfbced88ffd0acefb382e2ffdba8f298d5fffb8befe9a8f2988ed77ffff7c2f0dd66d5fffb8befe9e6ffcfbced88fff7c2f0dd66e2ffdba8f298fff7c2f0dd66e2ffdba8f298fec9e1f0a8cab8e1ff91c8f0fae7fee8c7effff7c2f0dd66fbfe89e0e36ee6ffcfbced88fec9e1f0a8cae2ffdba8f298b8e1ff91c8f0e9ceffd4b0eff7d3ffe3b4eee9ceffd4b0efbfe9fe90d2f2dbdffdbec3f2c7dcffa9c2ecfff7c2f0dd66ffd0acefb382fec9e1f0a8cae9ceffd4b0efb7f4ff7ddff0b8e1ff91c8f0d5fffb8befe9e9ceffd4b0efb7f4ff7ddff0dbf3ffb4dbefe9ceffd4b0effec9e1f0a8cabfe9fe90d2f2bdfcff83e7edfec9e1f0a8caffdafbf2b8ecc7ffd18ceea3e6ffcfbced88e6ffcfbced88e2ffdba8f298b7f4ff7ddff0e6ffcfbced88fff7c2f0dd66d5fffb8befe9e2ffdba8f298e2ffdba8f298fff7c2f0dd66fbfe89e0e36ee2ffdba8f298e6ffcfbced88b8e1ff91c8f0d5fffb8befe9fff7c2f0dd66bdfcff83e7edd5fffb8befe9e9ceffd4b0efffd0acefb382c7ffd18ceea3fff7c2f0dd66dbdffdbec3f2f7d3ffe3b4eee9ceffd4b0efd5fffb8befe9e6ffcfbced88bdfcff83e7edfff7c2f0dd66f7d3ffe3b4eee9ceffd4b0eff7d3ffe3b4eefff7c2f0dd66f7d3ffe3b4eebfe9fe90d2f2bdfcff83e7edbfe9fe90d2f2bfe9fe90d2f2ffe7f1efc7d9d5fffb8befe9bfe9fe90d2f2dbdffdbec3f2bfe9fe90d2f2e9ceffd4b0efd5fffb8befe9e9ceffd4b0effbfe89e0e36ee2ffdba8f298dbe9ffbbcfefdbdffdbec3f2fff3e6f1d6b8d5fffb8befe9ecffb6cfe879dafdff99ebf0e2ffdba8f298fff7c2f0dd66e2ffdba8f298e6ffcfbced88fff7c2f0dd66fec9e1f0a8caffdafbf2b8ece9ceffd4b0effff7c2f0dd66cfe879b5ce5fa8f2988ed77ffff19aead65fcfe879b5ce5fd9d5fec0b9f2e9ceffd4b0efe6ffcfbced88fec9e1f0a8cae2ffdba8f2989fe8ff75d0ebfff7c2f0dd66fff7c2f0dd66fff7c2f0dd66c7ffd18ceea3f7d3ffe3b4eeffdafbf2b8ecfbfe89e0e36ee2ffdba8f298fff7c2f0dd66fbfe89e0e36ee2ffdba8f298cfe879b5ce5ff7d3ffe3b4eedbf3ffb4dbeffec9e1f0a8cabfe9fe90d2f2a8f2988ed77ffff7c2f0dd66fff7c2f0dd66fec9e1f0a8cafff3e6f1d6b8dbdffdbec3f2fbfe89e0e36efbfe89e0e36ee2ffdba8f298ecffb6cfe879d7fff690f0ddbfe9fe90d2f2dbdffdbec3f2c7ffd18ceea3dafff198f0d1fec9e1f0a8cafec9e1f0a8cafff7c2f0dd66dbf3ffb4dbefe9ceffd4b0efe9ceffd4b0efe2ffdba8f298fec9e1f0a8cad5fffb8befe9bfe9fe90d2f2ecffb6cfe879dafff198f0d1dafff198f0d1e2ffdba8f298fff19aead65fc7ffd18ceea3fecdcbf0adacffdafbf2b8ece9ceffd4b0effff7c2f0dd66fbfe89e0e36ecfe879b5ce5ffff3e6f1d6b893f5a979da90fff7c2f0dd66d7fff690f0dde9ceffd4b0effff7c2f0dd66';
 const WRITE = '0000fa02-0000-1000-8000-00805f9b34fb';
+const NOTIFY = '0000fa03-0000-1000-8000-00805f9b34fb';
 const SERVICES = [0x00fa, 0xfa00, 0xae00, 0xfee9, 0xffe0, 0xfff0];
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -155,22 +156,36 @@ function lzwEncode(idx, minBits) {
   return out;
 }
 
+// The first frame is whole. Later ones hold only the rectangle that changed, with unchanged
+// pixels inside it transparent, which roughly halves the size and so the upload time.
 function writeGif(frames) {
   const colours = new Map([[0, 0]]);
   for (const f of frames) for (const v of f.px) if (!colours.has(v)) colours.set(v, colours.size);
-  if (colours.size > 256) throw new Error('too many colours');
-  let depth = 2; while (1 << depth < colours.size) depth++;
+  const clear = colours.size;
+  if (clear > 255) throw new Error('too many colours');
+  let depth = 2; while (1 << depth < clear + 1) depth++;
   const out = [...'GIF89a'].map(c => c.charCodeAt(0));
   out.push(SIZE, 0, SIZE, 0, 0xf0 | depth - 1, 0, 0);
   for (const v of colours.keys()) out.push(v >> 16, v >> 8 & 255, v & 255);
-  for (let i = colours.size; i < 1 << depth; i++) out.push(0, 0, 0);
+  for (let i = clear; i < 1 << depth; i++) out.push(0, 0, 0);
   out.push(0x21, 0xff, 11, ...[...'NETSCAPE2.0'].map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);
+  let before = null;
   for (const f of frames) {
+    let x0 = 0, y0 = 0, x1 = SIZE - 1, y1 = SIZE - 1;
+    if (before) {
+      x0 = y0 = SIZE; x1 = y1 = 0;
+      f.px.forEach((v, i) => { if (v !== before[i]) { const x = i % SIZE, y = i / SIZE | 0;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, idx = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * SIZE + x;
+      idx.push(before && f.px[i] === before[i] ? clear : colours.get(f.px[i])); }
     const cs = Math.min(65535, Math.round(f.ms / 10));
-    out.push(0x21, 0xf9, 4, 1 << 2, cs & 255, cs >> 8, 0, 0, 0x2c, 0, 0, 0, 0, SIZE, 0, SIZE, 0, 0, depth);
-    const data = lzwEncode(Array.from(f.px, v => colours.get(v)), depth);
+    out.push(0x21, 0xf9, 4, 1 << 2 | (before ? 1 : 0), cs & 255, cs >> 8, clear, 0, 0x2c, x0, 0, y0, 0, w, 0, h, 0, 0, depth);
+    const data = lzwEncode(idx, depth);
     for (let i = 0; i < data.length; i += 255) { const part = data.slice(i, i + 255); out.push(part.length, ...part); }
     out.push(0);
+    before = f.px;
   }
   out.push(0x3b);
   return new Uint8Array(out);
@@ -199,21 +214,54 @@ const within = (promise, ms, what) => {
 let device = null, pipe = null, chunk = 0;
 const CHUNKS = [509, 180, 20];
 
+// The display answers each 4 KB packet on a second channel: "next", "done" or "refused".
+// Sending the next packet before that answer makes it drop data and freeze.
+let answers = [], waiting = null, canAnswer = false, everAnswered = false, neverAnswers = false;
+function onAnswer(event) {
+  const v = event.target.value;
+  if (v.byteLength !== 5 || v.getUint8(3) !== 0) return;
+  const code = v.getUint8(4), kind = code === 1 ? 'next' : code === 3 ? 'done' : code === 0 || code === 2 ? 'refused' : null;
+  if (!kind) return;
+  everAnswered = true;
+  if (waiting) { waiting(kind); waiting = null; } else answers.push(kind);
+}
+async function answer() {
+  if (!canAnswer) { await sleep(400); return 'next'; }  // this browser or display can't tell us, so just go slowly
+  if (answers.length) return answers.shift();
+  try { return await within(new Promise(r => { waiting = r; }), 5000, 'The display\'s answer'); }
+  finally { waiting = null; }
+}
+
 async function openPipe() {
   if (pipe && device.gatt.connected) return pipe;
   pipe = null;
   const server = await within(device.gatt.connect(), 20000, 'Connecting');
   for (const service of await within(server.getPrimaryServices(), 20000, 'Connecting')) {
-    try { return pipe = await service.getCharacteristic(WRITE); } catch { /* not in this service */ }
+    let found; try { found = await service.getCharacteristic(WRITE); } catch { continue; /* not in this service */ }
+    canAnswer = false;
+    try {
+      const channel = await service.getCharacteristic(NOTIFY);
+      channel.removeEventListener('characteristicvaluechanged', onAnswer);
+      channel.addEventListener('characteristicvaluechanged', onAnswer);
+      await within(channel.startNotifications(), 10000, 'Connecting');
+      canAnswer = !neverAnswers;
+    } catch { /* fall back to pauses */ }
+    return pipe = found;
   }
   const error = new Error('This device has no iDotMatrix upload channel.'); error.fatal = true; throw error;
 }
 async function upload(gif, alive) {
-  const out = await openPipe(), size = CHUNKS[chunk];
-  for (const pk of packets(gif)) for (let i = 0; i < pk.length; i += size) {
-    if (!alive()) return false;
-    const piece = pk.slice(i, i + size);
-    await within(out.writeValueWithResponse ? out.writeValueWithResponse(piece) : out.writeValue(piece), 10000, 'Sending');
+  const out = await openPipe(), size = CHUNKS[chunk], list = packets(gif);
+  for (const [n, pk] of list.entries()) {
+    if (!alive()) return false;  // only stop between packets, never part way through one
+    answers = [];
+    for (let i = 0; i < pk.length; i += size) {
+      const piece = pk.slice(i, i + size);
+      await within(out.writeValueWithResponse ? out.writeValueWithResponse(piece) : out.writeValue(piece), 10000, 'Sending');
+    }
+    const reply = await answer();
+    if (reply === 'refused') throw new Error('the display refused part ' + (n + 1) + ' of ' + list.length);
+    if (reply === 'done') return true;  // also sent at once if it already has this animation
   }
   return true;
 }
@@ -293,13 +341,16 @@ async function start() {
           if (!await upload(gif, alive)) return;
           shown = performance.now(); speed = gif.length / Math.max(1, shown - began) * 1000;
           play(frames);
-          say('Showing #' + id + '. Sent ' + Math.ceil(gif.length / 1024) + ' KB in ' + ((shown - began) / 1000).toFixed(1) + ' s.');
+          say('Showing #' + id + '. ' + (canAnswer ? 'Confirmed ' : 'Sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + ((shown - began) / 1000).toFixed(1) + ' s.');
           break;
         } catch (error) {
           if (!alive()) return;
-          failures++; if (chunk < CHUNKS.length - 1 && (device.gatt.connected || failures > 1)) chunk++;
+          failures++;
           say('Upload of #' + id + ' failed (' + error.message + '). Trying again...');
-          device.gatt.disconnect(); pipe = null; await pause(2000);
+          if (canAnswer && !everAnswered && failures > 1) neverAnswers = true;
+          else if (failures > 1 && chunk < CHUNKS.length - 1) chunk++;
+          if (failures > 1 || !device.gatt.connected) { device.gatt.disconnect(); pipe = null; }
+          await pause(1500);
         }
       }
       if (!alive()) return;
