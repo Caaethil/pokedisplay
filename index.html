@@ -6,37 +6,49 @@
 <title>Sprite shuffle</title>
 <style>
 :root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:#17131f;color:#f4f0fa;font:17px/1.5 system-ui,sans-serif}
-main{max-width:440px;margin:auto;padding:20px 16px 40px}
-h1{font-size:30px;line-height:1.1;margin:0 0 16px}
-canvas{display:block;width:100%;aspect-ratio:1;background:#000;border-radius:18px;border:10px solid #2c2539;image-rendering:pixelated}
-#status{min-height:3em;margin:14px 0;overflow-wrap:anywhere}
-label{display:block;margin:12px 0 4px}
-select,input:not([type=checkbox]),button{width:100%;min-height:48px;font:inherit;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;padding:8px 12px}
-button{font-weight:600;cursor:pointer}
-#go{background:#ffd23f;color:#17131f;border-color:#ffd23f}
-button:disabled{opacity:.45}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#17131f;color:#f4f0fa;font:16px/1.3 system-ui,sans-serif;overscroll-behavior:none}
+main{height:100dvh;max-width:520px;margin:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#stage{flex:1 1 0;min-height:120px;container-type:size;display:grid;place-items:center}
+canvas{width:min(100cqw,100cqh);aspect-ratio:1;background:#000;border-radius:12px;image-rendering:pixelated}
+#status{margin:0;height:2.6em;display:grid;place-items:center;text-align:center;overflow:hidden;font-size:15px}
+.set{display:grid;grid-template-columns:auto 1fr 3.4em;gap:2px 10px;align-items:center}
+.set output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:#ffd23f}
+.pair{display:grid;grid-template-columns:1fr 6.6em;gap:8px}
+select,.secs{width:100%;height:44px;font:inherit;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;padding:0 10px}
+.secs{display:flex;align-items:center;gap:4px}
+.secs input{width:100%;height:42px;font:inherit;color:inherit;background:none;border:0;outline:0;text-align:right;appearance:textfield}
+.secs:focus-within{outline:3px solid #7fd4ff;outline-offset:2px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.keys button{aspect-ratio:1;max-height:72px;width:100%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 13px/1 system-ui,sans-serif;color:inherit;border:1px solid #6b5f80;background:#2c2539;border-radius:12px;cursor:pointer;touch-action:manipulation}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#go{background:#ffd23f;border-color:#ffd23f;color:#17131f}
+#go .b,#go.on .a{display:none}#go.on .b{display:block}
+.keys [aria-pressed=true]{border-color:#ffd23f;color:#ffd23f}
+button:disabled,select:disabled{opacity:.4}
 :focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
-.tick{display:flex;align-items:center;gap:12px;min-height:48px}
-.tick input{width:24px;height:24px;accent-color:#ffd23f}
-#depth{padding:0;accent-color:#ffd23f}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:14px}
+@media(orientation:landscape) and (max-height:520px){main{max-width:none;display:grid;grid-template-columns:100dvh 1fr;align-content:center}#stage{grid-row:1/9;height:calc(100dvh - 20px)}}
+dialog{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17131f;color:inherit}
+dialog[open]{display:flex;flex-direction:column}
+dialog header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
+#close{width:44px;height:44px;border:0;border-radius:10px;background:#2c2539;color:inherit}
+#grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));align-content:start;gap:10px;padding:4px 12px 20px}
 #grid a{color:inherit;text-decoration:none;text-align:center;font-size:14px;min-height:104px}
 #grid img{display:block;width:100%;aspect-ratio:1;background:#000;border-radius:8px;image-rendering:pixelated}
-small{display:block;margin-top:18px;color:#c3b8d4;font-size:15px}
 </style>
 </head>
 <body>
 <main>
-<h1>Sprite shuffle</h1>
-<canvas id="view" width="32" height="32" role="img" aria-label="What the display is showing"></canvas>
-<p id="status" role="status">Close the iDotMatrix app, then tap Connect.</p>
-<button id="go">Connect and start</button>
-<div class="row"><button id="skip" disabled>Next one</button><button id="stop" disabled>Stop</button></div>
-<label for="range">Pokémon to show</label>
-<select id="range">
+<div id="stage"><canvas id="view" width="32" height="32" role="img" aria-label="What the display is showing"></canvas></div>
+<p id="status" role="status">Close the iDotMatrix app, then tap Start.</p>
+<div class="set">
+<label for="bright">Brightness</label><input id="bright" type="range" min="5" max="100" step="5" value="100"><output id="brightNow" for="bright"></output>
+<label for="depth">Colour</label><input id="depth" type="range" min="0" max="100" step="5" value="50"><output id="depthNow" for="depth"></output>
+</div>
+<div class="pair">
+<select id="range" aria-label="Pokémon to show">
 <option value="1-649">All 649</option>
 <option value="1-151">1 to 151 (Kanto)</option>
 <option value="152-251">152 to 251 (Johto)</option>
@@ -44,17 +56,21 @@ small{display:block;margin-top:18px;color:#c3b8d4;font-size:15px}
 <option value="387-493">387 to 493 (Sinnoh)</option>
 <option value="494-649">494 to 649 (Unova)</option>
 </select>
-<label class="tick"><input id="colour" type="checkbox" checked> Coloured backgrounds</label>
-<label for="depth">Colour strength on the display: <output id="depthNow"></output></label>
-<input id="depth" type="range" min="0" max="100" step="5" value="50">
-<label for="secs">Seconds each</label>
-<input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="60">
-<button id="test" style="margin-top:14px">Preview one here, without the display</button>
-<button id="all" style="margin-top:10px">See all the crops</button>
-<button id="zip" style="margin-top:10px">Save all the crops as a zip</button>
-<small>Keep this page open and in front, with the phone near the display. The screen stays on while it runs, so plug the phone in and turn the brightness down.</small>
-<div id="grid"></div>
+<label class="secs"><input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="15" aria-label="Seconds each">sec</label>
+</div>
+<div class="keys">
+<button id="go" aria-label="Connect and start"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg><span>Start</span></button>
+<button id="skip" aria-label="Next Pokémon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="currentColor"/><path d="M19 5v14"/></svg><span>Next</span></button>
+<button id="test" aria-label="Preview one here, without the display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
+<button id="colour" aria-label="Coloured backgrounds" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/></svg><span>BG</span></button>
+<button id="all" aria-label="See all the crops"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><span>Gallery</span></button>
+<button id="zip" aria-label="Save all the crops as a zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Save</span></button>
+</div>
 </main>
+<dialog id="gallery" aria-label="All the crops">
+<header><b>Tap one to save it</b><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div id="grid"></div>
+</dialog>
 <script>
 {
 'use strict';
@@ -64,13 +80,18 @@ const URL_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprit
 const CROPS = '1,6;9,18;16,33;5,2;3,1;3,33;3,1;8,16;11,5;1,2;2,5;14,15;1,3;0,1;28,19;1,3;25,37;3,0;3,11;3,9;1,3;8,26;3,4;36,9;6,7;33,10;1,1;10,10;2,1;3,9;21,3;2,4;3,19;15,10;8,2;11,3;1,4;28,6;7,8;8,31;2,4;36,27;3,17;9,10;14,15;6,3;15,17;5,13;36,30;3,0;5,2;5,15;1,1;2,6;15,5;17,20;23,9;2,6;3,3;1,1;19,9;26,1;20,3;17,7;29,8;3,1;10,16;19,10;5,0;13,16;16,12;12,11;35,13;10,10;20,6;20,12;1,3;3,5;5,22;2,2;2,1;16,10;7,2;2,8;23,2;5,3;3,18;16,5;28,25;2,4;19,23;14,24;23,14;17,15;3,20;10,5;18,2;12,4;25,23;5,0;8,14;17,9;20,23;13,5;16,10;32,25;0,1;19,1;27,7;16,32;4,15;10,8;12,1;9,3;19,0;0,3;6,6;12,17;9,21;12,8;17,17;16,5;8,13;15,2;22,10;20,4;26,19;2,18;2,15;4,43;2,3;6,0;3,12;11,6;1,10;3,17;6,6;3,12;13,21;4,3;17,6;20,28;24,5;15,19;21,11;31,40;7,3;13,9;13,6;19,4;1,14;0,16;2,25;4,7;2,4;5,19;1,9;0,21;3,10;8,9;13,10;15,6;9,12;3,10;6,10;8,9;4,-2;10,18;32,19;18,12;15,21;5,10;2,1;12,12;5,4;0,13;2,7;3,2;2,6;2,1;3,2;4,8;4,3;19,19;19,11;10,25;13,28;10,3;13,23;2,2;-3,8;2,2;20,12;5,1;13,1;1,17;0,9;2,4;4,15;5,16;-3,6;13,7;1,9;2,9;16,12;0,12;27,12;12,23;5,3;11,6;5,7;25,8;7,1;13,21;18,5;-1,1;23,11;2,5;5,15;2,-3;7,23;5,10;2,2;17,1;11,7;18,28;1,15;3,2;2,4;8,16;7,1;20,15;9,1;8,24;18,1;3,2;29,26;0,8;14,9;0,9;10,3;13,1;4,11;35,4;4,12;1,13;10,11;14,4;40,47;16,47;2,18;3,6;14,14;9,2;0,9;19,9;9,1;2,14;9,12;12,9;0,3;3,8;1,9;4,7;1,7;6,9;13,12;10,5;21,13;6,6;6,6;19,20;2,5;3,8;20,10;1,0;4,1;13,5;21,2;-4,0;2,7;7,1;20,8;8,20;6,13;4,3;2,0;15,9;35,5;8,-2;7,12;2,7;6,9;13,19;6,14;16,9;22,8;1,17;2,2;4,11;8,9;7,5;40,10;0,0;2,12;18,5;5,7;6,16;1,2;3,11;0,10;3,12;13,8;8,2;11,9;1,11;7,2;9,9;9,32;20,1;37,31;2,1;4,24;4,17;2,18;13,5;4,9;2,1;2,27;8,9;12,5;19,3;14,9;14,9;17,10;11,6;12,14;25,17;3,1;10,20;15,4;15,3;4,3;16,13;14,9;7,15;6,12;13,1;3,13;11,12;8,9;21,3;2,17;6,8;6,9;16,6;11,2;2,2;8,10;8,15;0,2;9,21;3,3;4,2;5,5;5,5;9,34;8,9;2,15;1,2;3,1;3,10;5,6;1,4;29,7;23,15;21,7;26,6;24,2;12,6;12,7;25,28;3,1;21,24;13,6;16,1;0,8;3,20;4,40;1,12;11,15;7,13;-1,3;13,2;28,2;2,5;1,6;9,6;4,8;5,2;7,8;21,10;3,2;6,4;2,4;-2,19;21,2;5,3;9,4;7,8;8,25;9,13;13,16;22,8;11,8;18,2;2,18;3,1;6,3;2,4;4,3;0,2;1,4;22,30;3,9;18,8;7,27;21,9;10,18;22,3;8,19;15,13;2,22;2,18;8,19;8,14;33,29;5,16;4,21;-1,15;2,8;15,17;8,17;14,0;12,4;7,3;9,3;6,6;4,2;7,4;10,13;31,7;6,3;7,3;24,4;9,15;10,28;12,23;20,4;28,11;10,16;24,15;22,15;14,4;28,6;32,13;17,13;14,4;21,47;3,16;13,13;27,17;26,8;3,5;16,8;8,14;26,11;1,9;29,13;3,1;9,17;10,7;5,3;8,10;21,6;30,8;33,8;6,8;6,8;2,15;30,26;1,3;0,5;14,17;1,0;1,3;35,3;0,11;7,10;23,9;0,4;1,8;16,12;4,5;3,4;4,8;0,8;15,4;19,7;0,13;4,6;11,21;5,8;18,8;5,7;12,4;6,4;23,30;1,1;0,7;5,3;4,8;1,9;-4,6;14,6;19,8;26,10;35,38;20,8;12,11;8,4;7,28;14,30;38,7;2,10;5,7;33,1;25,9;15,2;0,3;8,11;6,8;3,3;19,25;23,26;10,18;15,28;3,15;12,13;9,10;1,4;6,2;42,4;3,6;19,16;17,18;2,3;14,30;2,3;2,17;44,28;13,3;42,20;10,11;19,2;8,6;9,25;8,7;35,10;4,8;5,3;10,10;17,9;1,4;8,8;16,2;1,3;17,22;31,13;4,0;44,2;22,6;11,11;4,11;2,4;2,16;14,16;0,19;36,18;1,2;18,10;13,14;26,18;3,31;6,3;17,14;0,7;14,31;1,0;14,11;14,14;7,-6;1,14;7,8;1,6;8,8;0,11;15,8;30,43;1,5;6,5;3,7;0,1;23,4;16,24;5,6;1,18;14,13;9,16;20,3;13,15;11,1;30,3;13,2;9,4;20,14;1,8;18,45;13,12;19,6;22,3;7,0;4,6;1,10;5,28;2,14;25,24;1,11;12,9;10,8;32,18;35,7;14,2;14,9;24,6;5,39;6,8;7,5;8,7'.split(';').map(p => p.split(',').map(Number));
 // Background gradient for each Pokemon, in the same order: top then bottom colour, 12 hex digits.
 // Kept apart from CROPS, so moving a crop never disturbs its background.
-const BACKGROUNDS = 'fecdcbf0adacfecdcbf0adacfecdcbf0adacbfe9fe90d2f2bfe9fe90d2f29fe8ff75d0ebfec9e1f0a8cafbfe89e0e36ed5fffb8befe9dbdffdbec3f2fec9e1f0a8caecffb6cfe879e9ceffd4b0efdbdffdbec3f2bced88a3d36ed9d5fec0b9f2c7dcffa9c2ecc7dcffa9c2ecbdfcff83e7eddbdffdbec3f2d5fffb8befe9d9d5fec0b9f2e6ffcfbced88e2ffdba8f298dbdffdbec3f2f7d3ffe3b4eeb7f4ff7ddff0e9ceffd4b0effff7c2f0dd66fff7c2f0dd66fec9e1f0a8cafbfe89e0e36ee2ffdba8f298fff7c2f0dd669fe8ff75d0ebb7f4ff7ddff0bfe9fe90d2f2f7d3ffe3b4eec7ffd18ceea393f5a979da90fff7c2f0dd66fbfe89e0e36ef7d3ffe3b4eee6ffcfbced88d5fffb8befe9bfe9fe90d2f2bfe9fe90d2f2e2ffdba8f298e2ffdba8f298f7d3ffe3b4eebfe9fe90d2f2dbdffdbec3f2b8e1ff91c8f0f5c9ffddade7fff7c2f0dd669fe8ff75d0ebb8e1ff91c8f0dbdffdbec3f2d5fffb8befe9fbfe89e0e36efff7c2f0dd66fbfe89e0e36ee9ceffd4b0eff7d3ffe3b4eedbdffdbec3f2fec9e1f0a8cae2ffdba8f298fff7c2f0dd66e9ceffd4b0efe9ceffd4b0efdbdffdbec3f2fff7c2f0dd66fbfe89e0e36effdafbf2b8ecffdafbf2b8ecf7d3ffe3b4eee9ceffd4b0ef9fe8ff75d0ebd5fffb8befe9e6ffcfbced88e2ffdba8f298fec9e1f0a8caf7d3ffe3b4eee9ceffd4b0efd5fffb8befe9ecffb6cfe879fff7c2f0dd66e2ffdba8f298e2ffdba8f298ecffb6cfe879fff7c2f0dd66e2ffdba8f298e6ffcfbced88fff7c2f0dd66e2ffdba8f298dbdffdbec3f2fec9e1f0a8ca9fe8ff75d0ebe9ceffd4b0efc7ffd18ceea3bced88a3d36eb8e1ff91c8f0f7d3ffe3b4eefff7c2f0dd66e6ffcfbced88bfe9fe90d2f2bfe9fe90d2f29fe8ff75d0ebb7f4ff7ddff0e2ffdba8f298fbfe89e0e36efff7c2f0dd6693f5a979da90fff7c2f0dd66dbdffdbec3f2fecdcbf0adacfecec5f0aea2acffbd86e79ce6ffcfbced88c7dcffa9c2ecd5fffb8befe9fff7c2f0dd66fec9e1f0a8ca9fe8ff75d0ebf7d3ffe3b4eeb8e1ff91c8f0e9ceffd4b0efbfe9fe90d2f2e6ffcfbced88fff7c2f0dd66fec9e1f0a8cae6ffcfbced88b7f4ff7ddff0fec9e1f0a8cafec9e1f0a8cac7dcffa9c2ecc7ffd18ceea3e9ceffd4b0efffdafbf2b8ecd5fffb8befe9bdfcff83e7edfbfe89e0e36efec9e1f0a8cafff7c2f0dd66dbdffdbec3f2c7dcffa9c2ecfff7c2f0dd66e2ffdba8f298bdfcff83e7edecffb6cfe879c7ffd18ceea3fec9e1f0a8cadbdffdbec3f2dbdffdbec3f2b8e1ff91c8f0f7d3ffe3b4eef7d3ffe3b4eee2ffdba8f298fec9e1f0a8cafff7c2f0dd66c7ffd18ceea3d9d5fec0b9f2b7f4ff7ddff0e9ceffd4b0ef9fe8ff75d0ebd5fffb8befe9dbdffdbec3f2bdfcff83e7ede6ffcfbced88fec9e1f0a8cadafff198f0d1dbdffdbec3f2bdfcff83e7ede6ffcfbced88c7ffd18ceea3fff7c2f0dd66dbdffdbec3f2fec9e1f0a8cae9ceffd4b0ef93f5a979da90dbdffdbec3f2e9ceffd4b0effff7c2f0dd66fbfe89e0e36ef7d3ffe3b4eef7d3ffe3b4eed5fffb8befe9dbdffdbec3f2fec9e1f0a8cad5fffb8befe9fec9e1f0a8cadbdffdbec3f2bdfcff83e7edfff7c2f0dd66fff7c2f0dd66e2ffdba8f298ecffb6cfe879dafff198f0d1fff7c2f0dd66fff7c2f0dd66e2ffdba8f298fff7c2f0dd66fec9e1f0a8cafff7c2f0dd66e6ffcfbced88f5c9ffddade7e2ffdba8f298fff7c2f0dd66e6ffcfbced88e6ffcfbced88fec9e1f0a8cabdfcff83e7edd5fffb8befe9fff7c2f0dd66fbfe89e0e36eb7f4ff7ddff0bfe9fe90d2f2bfe9fe90d2f2bfe9fe90d2f2bfe9fe90d2f2d5fffb8befe9c7ffd18ceea3fff7c2f0dd66bdfcff83e7ed93f5a979da90ecffb6cfe879fff7c2f0dd66e2ffdba8f298e2ffdba8f298fff7c2f0dd66fbfe89e0e36efbfe89e0e36ee6ffcfbced88b8e1ff91c8f0fec9e1f0a8cae2ffdba8f298fec9e1f0a8cac7dcffa9c2ecdbdffdbec3f2c7dcffa9c2ec9fe8ff75d0eb93f5a979da90d5fffb8befe99fe8ff75d0ebfff7c2f0dd66ffdafbf2b8ecfff7c2f0dd66ffdafbf2b8eccfe879b5ce5f9fe8ff75d0ebfec9e1f0a8cadbdffdbec3f2dbdffdbec3f2f7d3ffe3b4eeb8e1ff91c8f0e9ceffd4b0efe9ceffd4b0effff7c2f0dd66fbfe89e0e36edafff198f0d1e2ffdba8f298fbfe89e0e36ec7ffd18ceea3fff7c2f0dd66bfe9fe90d2f293f5a979da90d5fffb8befe9e6ffcfbced88bfe9fe90d2f2fecdcbf0adacdbdffdbec3f2e9ceffd4b0efd5fffb8befe9f7d3ffe3b4eefff7c2f0dd66ecffb6cfe879e2ffdba8f298fff7c2f0dd66c7ffd18ceea3fecdcbf0adacffdab1efbd82fecdcbf0adacfec9e1f0a8cae6ffcfbced88b7f4ff7ddff0dbdffdbec3f2bdfcff83e7ede2ffdba8f298c7ffd18ceea3ffdafbf2b8ece6ffcfbced88bdfcff83e7edd5fffb8befe9dafff198f0d1d7fff690f0dd9fe8ff75d0ebd5fffb8befe9fff7c2f0dd66fff7c2f0dd66bfe9fe90d2f2bdfcff83e7edfff7c2f0dd66ffdafbf2b8ecfbfe89e0e36ee2ffdba8f298e2ffdba8f298e6ffcfbced88fff7c2f0dd66e9ceffd4b0effec9e1f0a8cab8e1ff91c8f0fec9e1f0a8cac7ffd18ceea3c7ffd18ceea3e9ceffd4b0efffdafbf2b8ececffb6cfe879d5fffb8befe9fff7c2f0dd66ffdafbf2b8ecfff7c2f0dd66f5c9ffddade7b7f4ff7ddff0e6ffcfbced88e2ffdba8f298e6ffcfbced88e9ceffd4b0efbfe9fe90d2f2e9ceffd4b0efdbdffdbec3f2fec9e1f0a8caffdafbf2b8ecfff7c2f0dd66cfe879b5ce5f93f5a979da90dbf3ffb4dbefe9ceffd4b0efdbdffdbec3f2fff7c2f0dd66fec9e1f0a8cad5fffb8befe9d5fffb8befe9ffdafbf2b8ecbdfcff83e7edc7ffd18ceea3dbdffdbec3f2e2ffdba8f298e6ffcfbced88fec9e1f0a8ca9fe8ff75d0ebe6ffcfbced88dbdffdbec3f2fff7c2f0dd66e2ffdba8f298fec9e1f0a8cae6ffcfbced88fec9e1f0a8caa8f2988ed77fcfe879b5ce5ffff7c2f0dd66f7d3ffe3b4eefff7c2f0dd66c7ffd18ceea3bced88a3d36efff7c2f0dd66fbfe89e0e36ee2ffdba8f298c7ffd18ceea3bfe9fe90d2f2e6ffcfbced88fff7c2f0dd66e2ffdba8f298fbfe89e0e36eecffb6cfe879fff7c2f0dd66e2ffdba8f2989fe8ff75d0ebfff7c2f0dd66e2ffdba8f298e6ffcfbced88fff7c2f0dd66ecffb6cfe879d5fffb8befe9fec9e1f0a8cae9ceffd4b0efc7ffd18ceea3e9ceffd4b0eff7d3ffe3b4eeffdafbf2b8ecb8e1ff91c8f0c7dcffa9c2ec9fe8ff75d0ebfff7c2f0dd66fff7c2f0dd66ffd2eff2afdbe2ffdba8f298e6ffcfbced88e2ffdba8f298d9d5fec0b9f2e9ceffd4b0eff7d3ffe3b4eed5fffb8befe9fff7c2f0dd66fbfe89e0e36efff7c2f0dd66e9ceffd4b0effbfe89e0e36ee2ffdba8f298fff7c2f0dd66bdfcff83e7edd7fff690f0ddffddecf0bdd4fec9e1f0a8cad5fffb8befe9c7ffd18ceea3dbdffdbec3f2cfe879b5ce5fdbdffdbec3f2fec9e1f0a8cafff3e6f1d6b8fde1d7ecc4b6bdfcff83e7edbfe9fe90d2f29fe8ff75d0ebe2ffdba8f298c7ffd18ceea3d5fffb8befe99fe8ff75d0ebe6ffcfbced88fff7c2f0dd66fff7c2f0dd66fbfe89e0e36ed5fffb8befe9bdfcff83e7edd5fffb8befe9fff7c2f0dd66fff7c2f0dd66dbdffdbec3f2e2ffdba8f298c7ffd18ceea3e2ffdba8f298fff3e6f1d6b8fbfe89e0e36efff7c2f0dd66e6ffcfbced88ffdafbf2b8ecfff7c2f0dd66fbfe89e0e36ee9ceffd4b0efdbe9ffbbcfefe2ffdba8f298e6ffcfbced88fff7c2f0dd66e2ffdba8f298fec9e1f0a8cafff7c2f0dd66fff7c2f0dd66fbfe89e0e36ee2ffdba8f298cfe879b5ce5fe2ffdba8f298fff7c2f0dd66bfe9fe90d2f2e2ffdba8f298fff7c2f0dd66f7d3ffe3b4eebfe9fe90d2f2cfe879b5ce5ffff3e6f1d6b8e9ceffd4b0effbfe89e0e36efff7c2f0dd66c7ffd18ceea3e6ffcfbced88ffd0acefb382e2ffdba8f298d5fffb8befe9a8f2988ed77ffff7c2f0dd66d5fffb8befe9e6ffcfbced88fff7c2f0dd66e2ffdba8f298fff7c2f0dd66e2ffdba8f298fec9e1f0a8cab8e1ff91c8f0fae7fee8c7effff7c2f0dd66fbfe89e0e36ee6ffcfbced88fec9e1f0a8cae2ffdba8f298b8e1ff91c8f0e9ceffd4b0eff7d3ffe3b4eee9ceffd4b0efbfe9fe90d2f2dbdffdbec3f2c7dcffa9c2ecfff7c2f0dd66ffd0acefb382fec9e1f0a8cae9ceffd4b0efb7f4ff7ddff0b8e1ff91c8f0d5fffb8befe9e9ceffd4b0efb7f4ff7ddff0dbf3ffb4dbefe9ceffd4b0effec9e1f0a8cabfe9fe90d2f2bdfcff83e7edfec9e1f0a8caffdafbf2b8ecc7ffd18ceea3e6ffcfbced88e6ffcfbced88e2ffdba8f298b7f4ff7ddff0e6ffcfbced88fff7c2f0dd66d5fffb8befe9e2ffdba8f298e2ffdba8f298fff7c2f0dd66fbfe89e0e36ee2ffdba8f298e6ffcfbced88b8e1ff91c8f0d5fffb8befe9fff7c2f0dd66bdfcff83e7edd5fffb8befe9e9ceffd4b0efffd0acefb382c7ffd18ceea3fff7c2f0dd66dbdffdbec3f2f7d3ffe3b4eee9ceffd4b0efd5fffb8befe9e6ffcfbced88bdfcff83e7edfff7c2f0dd66f7d3ffe3b4eee9ceffd4b0eff7d3ffe3b4eefff7c2f0dd66f7d3ffe3b4eebfe9fe90d2f2bdfcff83e7edbfe9fe90d2f2bfe9fe90d2f2ffe7f1efc7d9d5fffb8befe9bfe9fe90d2f2dbdffdbec3f2bfe9fe90d2f2e9ceffd4b0efd5fffb8befe9e9ceffd4b0effbfe89e0e36ee2ffdba8f298dbe9ffbbcfefdbdffdbec3f2fff3e6f1d6b8d5fffb8befe9ecffb6cfe879dafdff99ebf0e2ffdba8f298fff7c2f0dd66e2ffdba8f298e6ffcfbced88fff7c2f0dd66fec9e1f0a8caffdafbf2b8ece9ceffd4b0effff7c2f0dd66cfe879b5ce5fa8f2988ed77ffff19aead65fcfe879b5ce5fd9d5fec0b9f2e9ceffd4b0efe6ffcfbced88fec9e1f0a8cae2ffdba8f2989fe8ff75d0ebfff7c2f0dd66fff7c2f0dd66fff7c2f0dd66c7ffd18ceea3f7d3ffe3b4eeffdafbf2b8ecfbfe89e0e36ee2ffdba8f298fff7c2f0dd66fbfe89e0e36ee2ffdba8f298cfe879b5ce5ff7d3ffe3b4eedbf3ffb4dbeffec9e1f0a8cabfe9fe90d2f2a8f2988ed77ffff7c2f0dd66fff7c2f0dd66fec9e1f0a8cafff3e6f1d6b8dbdffdbec3f2fbfe89e0e36efbfe89e0e36ee2ffdba8f298ecffb6cfe879d7fff690f0ddbfe9fe90d2f2dbdffdbec3f2c7ffd18ceea3dafff198f0d1fec9e1f0a8cafec9e1f0a8cafff7c2f0dd66dbf3ffb4dbefe9ceffd4b0efe9ceffd4b0efe2ffdba8f298fec9e1f0a8cad5fffb8befe9bfe9fe90d2f2ecffb6cfe879dafff198f0d1dafff198f0d1e2ffdba8f298fff19aead65fc7ffd18ceea3fecdcbf0adacffdafbf2b8ece9ceffd4b0effff7c2f0dd66fbfe89e0e36ecfe879b5ce5ffff3e6f1d6b893f5a979da90fff7c2f0dd66d7fff690f0dde9ceffd4b0effff7c2f0dd66';
+const BACKGROUNDS = 'fecccbf0adacfecccbf0adacfecccbf0adacc6edff88ceefc6edff88ceef9ae5fc7bd3eefec8e0f0a9cbfdff8bdee06ccffefa91f0eadce0fdbdc2f2fec8e0f0a9cbecffb6cfe878e9ceffd4afeedce0fdbdc2f2bef08aa1d16cdad6ffbfb7f1c8dcffa9c2ebc8dcffa9c2ebbffdff81e6ecdce0fdbdc2f2cffefa91f0eadad6ffbfb7f1e3fecabfee8ce0ffd8aaf29adce0fdbdc2f2f7d3ffe3b4eeb9f5ff7bdeefe9ceffd4afeefdf3b3f2e175fdf3b3f2e175fec8e0f0a9cbfdff8bdee06ce0ffd8aaf29afdf3b3f2e1759ae5fc7bd3eeb9f5ff7bdeefc6edff88ceeff7d3ffe3b4eec8ffd28aeda295f7ab77d88efdf3b3f2e175fdff8bdee06cf7d3ffe3b4eee3fecabfee8ccffefa91f0eac6edff88ceefc6edff88ceefe0ffd8aaf29ae0ffd8aaf29af7d3ffe3b4eec6edff88ceefdce0fdbdc2f2b4defd95cbf2f6caffdcabe4fdf3b3f2e1759ae5fc7bd3eeb4defd95cbf2dce0fdbdc2f2cffefa91f0eafdff8bdee06cfdf3b3f2e175fdff8bdee06ce9ceffd4afeef7d3ffe3b4eedce0fdbdc2f2fec8e0f0a9cbe0ffd8aaf29afdf3b3f2e175e9ceffd4afeee9ceffd4afeedce0fdbdc2f2fdf3b3f2e175fdff8bdee06cfed8faf3b9edfed8faf3b9edf7d3ffe3b4eee9ceffd4afee9ae5fc7bd3eecffefa91f0eae3fecabfee8ce0ffd8aaf29afec8e0f0a9cbf7d3ffe3b4eee9ceffd4afeecffefa91f0eaecffb6cfe878fdf3b3f2e175e0ffd8aaf29ae0ffd8aaf29aecffb6cfe878fdf3b3f2e175e0ffd8aaf29ae3fecabfee8cfdf3b3f2e175e0ffd8aaf29adce0fdbdc2f2fec8e0f0a9cb9ae5fc7bd3eee9ceffd4afeec8ffd28aeda2bef08aa1d16cb4defd95cbf2f7d3ffe3b4eefdf3b3f2e175e3fecabfee8cc6edff88ceefc6edff88ceef9ae5fc7bd3eeb9f5ff7bdeefe0ffd8aaf29afdff8bdee06cfdf3b3f2e17595f7ab77d88efdf3b3f2e175dce0fdbdc2f2fecccbf0adacfdccc3f1b0a4a8fdba89e99fe3fecabfee8cc8dcffa9c2ebcffefa91f0eafdf3b3f2e175fec8e0f0a9cb9ae5fc7bd3eef7d3ffe3b4eeb4defd95cbf2e9ceffd4afeec6edff88ceefe3fecabfee8cfdf3b3f2e175fec8e0f0a9cbe3fecabfee8cb9f5ff7bdeeffec8e0f0a9cbfec8e0f0a9cbc8dcffa9c2ebc8ffd28aeda2e9ceffd4afeefed8faf3b9edcffefa91f0eabffdff81e6ecfdff8bdee06cfec8e0f0a9cbfdf3b3f2e175dce0fdbdc2f2c8dcffa9c2ebfdf3b3f2e175e0ffd8aaf29abffdff81e6ececffb6cfe878c8ffd28aeda2fec8e0f0a9cbdce0fdbdc2f2dce0fdbdc2f2b4defd95cbf2f7d3ffe3b4eef7d3ffe3b4eee0ffd8aaf29afec8e0f0a9cbfdf3b3f2e175c8ffd28aeda2dad6ffbfb7f1b9f5ff7bdeefe9ceffd4afee9ae5fc7bd3eecffefa91f0eadce0fdbdc2f2bffdff81e6ece3fecabfee8cfec8e0f0a9cbd8fff09af0d2dce0fdbdc2f2bffdff81e6ece3fecabfee8cc8ffd28aeda2fdf3b3f2e175dce0fdbdc2f2fec8e0f0a9cbe9ceffd4afee95f7ab77d88edce0fdbdc2f2e9ceffd4afeefdf3b3f2e175fdff8bdee06cf7d3ffe3b4eef7d3ffe3b4eecffefa91f0eadce0fdbdc2f2fec8e0f0a9cbcffefa91f0eafec8e0f0a9cbdce0fdbdc2f2bffdff81e6ecfdf3b3f2e175fdf3b3f2e175e0ffd8aaf29aecffb6cfe878d8fff09af0d2fdf3b3f2e175fdf3b3f2e175e0ffd8aaf29afdf3b3f2e175fec8e0f0a9cbfdf3b3f2e175e3fecabfee8cf6caffdcabe4e0ffd8aaf29afdf3b3f2e175e3fecabfee8ce3fecabfee8cfec8e0f0a9cbbffdff81e6eccffefa91f0eafdf3b3f2e175fdff8bdee06cb9f5ff7bdeefc6edff88ceefc6edff88ceefc6edff88ceefc6edff88ceefcffefa91f0eac8ffd28aeda2fdf3b3f2e175bffdff81e6ec95f7ab77d88eecffb6cfe878fdf3b3f2e175e0ffd8aaf29ae0ffd8aaf29afdf3b3f2e175fdff8bdee06cfdff8bdee06ce3fecabfee8cb4defd95cbf2fec8e0f0a9cbe0ffd8aaf29afec8e0f0a9cbc8dcffa9c2ebdce0fdbdc2f2c8dcffa9c2eb9ae5fc7bd3ee95f7ab77d88ecffefa91f0ea9ae5fc7bd3eefdf3b3f2e175fed8faf3b9edfdf3b3f2e175fed8faf3b9edd2ea7cb3cc5c9ae5fc7bd3eefec8e0f0a9cbdce0fdbdc2f2dce0fdbdc2f2f7d3ffe3b4eeb4defd95cbf2e9ceffd4afeee9ceffd4afeefdf3b3f2e175fdff8bdee06cd8fff09af0d2e0ffd8aaf29afdff8bdee06cc8ffd28aeda2fdf3b3f2e175c6edff88ceef95f7ab77d88ecffefa91f0eae3fecabfee8cc6edff88ceeffecccbf0adacdce0fdbdc2f2e9ceffd4afeecffefa91f0eaf7d3ffe3b4eefdf3b3f2e175ecffb6cfe878e0ffd8aaf29afdf3b3f2e175c8ffd28aeda2fecccbf0adacffdfb8eab87afecccbf0adacfec8e0f0a9cbe3fecabfee8cb9f5ff7bdeefdce0fdbdc2f2bffdff81e6ece0ffd8aaf29ac8ffd28aeda2fed8faf3b9ede3fecabfee8cbffdff81e6eccffefa91f0ead8fff09af0d2d2fef494f1df9ae5fc7bd3eecffefa91f0eafdf3b3f2e175fdf3b3f2e175c6edff88ceefbffdff81e6ecfdf3b3f2e175fed8faf3b9edfdff8bdee06ce0ffd8aaf29ae0ffd8aaf29ae3fecabfee8cfdf3b3f2e175e9ceffd4afeefec8e0f0a9cbb4defd95cbf2fec8e0f0a9cbc8ffd28aeda2c8ffd28aeda2e9ceffd4afeefed8faf3b9edecffb6cfe878cffefa91f0eafdf3b3f2e175fed8faf3b9edfdf3b3f2e175f6caffdcabe4b9f5ff7bdeefe3fecabfee8ce0ffd8aaf29ae3fecabfee8ce9ceffd4afeec6edff88ceefe9ceffd4afeedce0fdbdc2f2fec8e0f0a9cbfed8faf3b9edfdf3b3f2e175d2ea7cb3cc5c95f7ab77d88ed7f1fdb8ddf1e9ceffd4afeedce0fdbdc2f2fdf3b3f2e175fec8e0f0a9cbcffefa91f0eacffefa91f0eafed8faf3b9edbffdff81e6ecc8ffd28aeda2dce0fdbdc2f2e0ffd8aaf29ae3fecabfee8cfec8e0f0a9cb9ae5fc7bd3eee3fecabfee8cdce0fdbdc2f2fdf3b3f2e175e0ffd8aaf29afec8e0f0a9cbe3fecabfee8cfec8e0f0a9cbaaf49a8cd57dd2ea7cb3cc5cfdf3b3f2e175f7d3ffe3b4eefdf3b3f2e175c8ffd28aeda2bef08aa1d16cfdf3b3f2e175fdff8bdee06ce0ffd8aaf29ac8ffd28aeda2c6edff88ceefe3fecabfee8cfdf3b3f2e175e0ffd8aaf29afdff8bdee06cecffb6cfe878fdf3b3f2e175e0ffd8aaf29a9ae5fc7bd3eefdf3b3f2e175e0ffd8aaf29ae3fecabfee8cfdf3b3f2e175ecffb6cfe878cffefa91f0eafec8e0f0a9cbe9ceffd4afeec8ffd28aeda2e9ceffd4afeef7d3ffe3b4eefed8faf3b9edb4defd95cbf2c8dcffa9c2eb9ae5fc7bd3eefdf3b3f2e175fdf3b3f2e175fed0eef3b1dce0ffd8aaf29ae3fecabfee8ce0ffd8aaf29adad6ffbfb7f1e9ceffd4afeef7d3ffe3b4eecffefa91f0eafdf3b3f2e175fdff8bdee06cfdf3b3f2e175e9ceffd4afeefdff8bdee06ce0ffd8aaf29afdf3b3f2e175bffdff81e6ecd2fef494f1dfffdcecf0bdd4fec8e0f0a9cbcffefa91f0eac8ffd28aeda2dce0fdbdc2f2d2ea7cb3cc5cdce0fdbdc2f2fec8e0f0a9cbfdeedef3dbbffce0d6edc5b7bffdff81e6ecc6edff88ceef9ae5fc7bd3eee0ffd8aaf29ac8ffd28aeda2cffefa91f0ea9ae5fc7bd3eee3fecabfee8cfdf3b3f2e175fdf3b3f2e175fdff8bdee06ccffefa91f0eabffdff81e6eccffefa91f0eafdf3b3f2e175fdf3b3f2e175dce0fdbdc2f2e0ffd8aaf29ac8ffd28aeda2e0ffd8aaf29afdeedef3dbbffdff8bdee06cfdf3b3f2e175e3fecabfee8cfed8faf3b9edfdf3b3f2e175fdff8bdee06ce9ceffd4afeedae9ffbbcfefe0ffd8aaf29ae3fecabfee8cfdf3b3f2e175e0ffd8aaf29afec8e0f0a9cbfdf3b3f2e175fdf3b3f2e175fdff8bdee06ce0ffd8aaf29ad2ea7cb3cc5ce0ffd8aaf29afdf3b3f2e175c6edff88ceefe0ffd8aaf29afdf3b3f2e175f7d3ffe3b4eec6edff88ceefd2ea7cb3cc5cfdeedef3dbbfe9ceffd4afeefdff8bdee06cfdf3b3f2e175c8ffd28aeda2e3fecabfee8cfdcca6f1b787e0ffd8aaf29acffefa91f0eaaaf49a8cd57dfdf3b3f2e175cffefa91f0eae3fecabfee8cfdf3b3f2e175e0ffd8aaf29afdf3b3f2e175e0ffd8aaf29afec8e0f0a9cbb4defd95cbf2fae6fee8c7effdf3b3f2e175fdff8bdee06ce3fecabfee8cfec8e0f0a9cbe0ffd8aaf29ab4defd95cbf2e9ceffd4afeef7d3ffe3b4eee9ceffd4afeec6edff88ceefdce0fdbdc2f2c8dcffa9c2ebfdf3b3f2e175fdcca6f1b787fec8e0f0a9cbe9ceffd4afeeb9f5ff7bdeefb4defd95cbf2cffefa91f0eae9ceffd4afeeb9f5ff7bdeefd7f1fdb8ddf1e9ceffd4afeefec8e0f0a9cbc6edff88ceefbffdff81e6ecfec8e0f0a9cbfed8faf3b9edc8ffd28aeda2e3fecabfee8ce3fecabfee8ce0ffd8aaf29ab9f5ff7bdeefe3fecabfee8cfdf3b3f2e175cffefa91f0eae0ffd8aaf29ae0ffd8aaf29afdf3b3f2e175fdff8bdee06ce0ffd8aaf29ae3fecabfee8cb4defd95cbf2cffefa91f0eafdf3b3f2e175bffdff81e6eccffefa91f0eae9ceffd4afeefdcca6f1b787c8ffd28aeda2fdf3b3f2e175dce0fdbdc2f2f7d3ffe3b4eee9ceffd4afeecffefa91f0eae3fecabfee8cbffdff81e6ecfdf3b3f2e175f7d3ffe3b4eee9ceffd4afeef7d3ffe3b4eefdf3b3f2e175f7d3ffe3b4eec6edff88ceefbffdff81e6ecc6edff88ceefc6edff88ceefffe6f1efc7d9cffefa91f0eac6edff88ceefdce0fdbdc2f2c6edff88ceefe9ceffd4afeecffefa91f0eae9ceffd4afeefdff8bdee06ce0ffd8aaf29adae9ffbbcfefdce0fdbdc2f2fdeedef3dbbfcffefa91f0eaecffb6cfe878d8fdff9aebf0e0ffd8aaf29afdf3b3f2e175e0ffd8aaf29ae3fecabfee8cfdf3b3f2e175fec8e0f0a9cbfed8faf3b9ede9ceffd4afeefdf3b3f2e175d2ea7cb3cc5caaf49a8cd57dfff29ce9d55ed2ea7cb3cc5cdad6ffbfb7f1e9ceffd4afeee3fecabfee8cfec8e0f0a9cbe0ffd8aaf29a9ae5fc7bd3eefdf3b3f2e175fdf3b3f2e175fdf3b3f2e175c8ffd28aeda2f7d3ffe3b4eefed8faf3b9edfdff8bdee06ce0ffd8aaf29afdf3b3f2e175fdff8bdee06ce0ffd8aaf29ad2ea7cb3cc5cf7d3ffe3b4eed7f1fdb8ddf1fec8e0f0a9cbc6edff88ceefaaf49a8cd57dfdf3b3f2e175fdf3b3f2e175fec8e0f0a9cbfdeedef3dbbfdce0fdbdc2f2fdff8bdee06cfdff8bdee06ce0ffd8aaf29aecffb6cfe878d2fef494f1dfc6edff88ceefdce0fdbdc2f2c8ffd28aeda2d8fff09af0d2fec8e0f0a9cbfec8e0f0a9cbfdf3b3f2e175d7f1fdb8ddf1e9ceffd4afeee9ceffd4afeee0ffd8aaf29afec8e0f0a9cbcffefa91f0eac6edff88ceefecffb6cfe878d8fff09af0d2d8fff09af0d2e0ffd8aaf29afff29ce9d55ec8ffd28aeda2fecccbf0adacfed8faf3b9ede9ceffd4afeefdf3b3f2e175fdff8bdee06cd2ea7cb3cc5cfdeedef3dbbf95f7ab77d88efdf3b3f2e175d2fef494f1dfe9ceffd4afeefdf3b3f2e175';
 const WRITE = '0000fa02-0000-1000-8000-00805f9b34fb';
 const NOTIFY = '0000fa03-0000-1000-8000-00805f9b34fb';
 const SERVICES = [0x00fa, 0xfa00, 0xae00, 0xfee9, 0xffe0, 0xfff0];
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const say = text => { $('status').textContent = text; };
+
+// Settings are remembered on this phone where the browser allows it.
+const kept = {};
+try { Object.assign(kept, JSON.parse(localStorage.getItem('settings'))); } catch { /* nothing kept */ }
+const keep = (name, value) => { kept[name] = value; try { localStorage.setItem('settings', JSON.stringify(kept)); } catch { /* not kept */ } };
 
 // ---------- GIF reading ----------
 function lzwDecode(data, minBits, count) {
@@ -97,7 +118,7 @@ function lzwDecode(data, minBits, count) {
 
 // The 32 row colours of a Pokemon's background, from top to bottom.
 function backgroundOf(id) {
-  if (!$('colour').checked) return new Array(SIZE).fill(0);
+  if ($('colour').getAttribute('aria-pressed') === 'false') return new Array(SIZE).fill(0);
   const v = i => parseInt(BACKGROUNDS.substr((id - 1) * 12 + i * 2, 2), 16);
   return Array.from({ length: SIZE }, (_, y) => [0, 1, 2].reduce((c, k) =>
     c << 8 | Math.floor(v(k) + (v(k + 3) - v(k)) * y / (SIZE - 1) + 0.5), 0));
@@ -142,16 +163,18 @@ function readGif(b, cropX, cropY, back) {
 }
 
 // ---------- GIF writing ----------
-function lzwEncode(idx, minBits) {
+// alt[i], where given, is a second index that would look the same at pixel i.
+function lzwEncode(idx, minBits, alt) {
   const out = [], clear = 1 << minBits, end = clear + 1;
   let table = new Map(), next = clear + 2, size = minBits + 1, bits = 0, have = 0;
   const put = c => { bits |= c << have; have += size; while (have >= 8) { out.push(bits & 255); bits >>>= 8; have -= 8; } };
   put(clear); let cur = idx[0];
   for (let i = 1; i < idx.length; i++) {
-    const key = cur << 8 | idx[i], hit = table.get(key);
+    let hit = table.get(cur << 8 | idx[i]);
+    if (hit === undefined && alt && alt[i] !== idx[i]) hit = table.get(cur << 8 | alt[i]);
     if (hit !== undefined) { cur = hit; continue; }
     put(cur);
-    if (next < 4096) { table.set(key, next); if (next === 1 << size) size++; next++; }
+    if (next < 4096) { table.set(cur << 8 | idx[i], next); if (next === 1 << size) size++; next++; }
     else { put(clear); table = new Map(); next = clear + 2; size = minBits + 1; }
     cur = idx[i];
   }
@@ -180,12 +203,12 @@ function writeGif(frames) {
       f.px.forEach((v, i) => { if (v !== before[i]) { const x = i % SIZE, y = i / SIZE | 0;
         x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
     }
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, idx = [];
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, idx = [], alt = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * SIZE + x;
-      idx.push(before && f.px[i] === before[i] ? clear : colours.get(f.px[i])); }
+      alt.push(colours.get(f.px[i])); idx.push(before && f.px[i] === before[i] ? clear : colours.get(f.px[i])); }
     const cs = Math.min(65535, Math.round(f.ms / 10));
     out.push(0x21, 0xf9, 4, 1 << 2 | (before ? 1 : 0), cs & 255, cs >> 8, clear, 0, 0x2c, x0, 0, y0, 0, w, 0, h, 0, 0, depth);
-    const data = lzwEncode(idx, depth);
+    const data = lzwEncode(idx, depth, alt);
     for (let i = 0; i < data.length; i += 255) { const part = data.slice(i, i + 255); out.push(part.length, ...part); }
     out.push(0);
     before = f.px;
@@ -228,8 +251,11 @@ function packets(gif) {
 const within = (promise, ms, what) => {
   let t; return Promise.race([promise, new Promise((_, no) => { t = setTimeout(() => no(new Error(what + ' timed out')), ms); })]).finally(() => clearTimeout(t));
 };
-let device = null, pipe = null, chunk = 0;
-const CHUNKS = [509, 180, 20];
+let device = null, pipe = null;
+// Ways to send, fastest first. "Quick" writes don't wait for a reply to every piece, only to every
+// 4 KB packet. If the display can't keep up, the page steps down to a slower way.
+const WAYS = [{ size: 509, quick: true }, { size: 244, quick: true }, { size: 509 }, { size: 180 }, { size: 20 }];
+let way = 0, wayWorked = false;
 
 // The display answers each 4 KB packet on a second channel: "next", "done" or "refused".
 // Sending the next packet before that answer makes it drop data and freeze.
@@ -263,25 +289,32 @@ async function openPipe() {
       await within(channel.startNotifications(), 10000, 'Connecting');
       canAnswer = !neverAnswers;
     } catch { /* fall back to pauses */ }
+    if (kept.bright) await write(found, new Uint8Array([5, 0, 4, 0x80, Number(kept.bright)])).catch(() => {});
     return pipe = found;
   }
   const error = new Error('This device has no iDotMatrix upload channel.'); error.fatal = true; throw error;
 }
-async function upload(gif, alive) {
-  const out = await openPipe(), size = CHUNKS[chunk], list = packets(gif);
+// Only one conversation with the display at a time, so a command never lands inside an upload.
+let line = Promise.resolve();
+const inTurn = job => { const mine = line.then(job); line = mine.catch(() => {}); return mine; };
+const write = (out, piece, quick) => within(quick && out.writeValueWithoutResponse ? out.writeValueWithoutResponse(piece)
+  : out.writeValueWithResponse ? out.writeValueWithResponse(piece) : out.writeValue(piece), 10000, 'Sending');
+const upload = (gif, alive) => inTurn(async () => {
+  const out = await openPipe(), list = packets(gif);
+  const { size, quick } = canAnswer ? WAYS[way] : { size: Math.min(WAYS[way].size, 509) };
   for (const [n, pk] of list.entries()) {
     if (!alive()) return false;  // only stop between packets, never part way through one
     answers = [];
-    for (let i = 0; i < pk.length; i += size) {
-      const piece = pk.slice(i, i + size);
-      await within(out.writeValueWithResponse ? out.writeValueWithResponse(piece) : out.writeValue(piece), 10000, 'Sending');
-    }
+    for (let i = 0; i < pk.length; i += size) await write(out, pk.slice(i, i + size), quick);
     const reply = await answer();
     if (reply === 'refused') throw new Error('the display refused part ' + (n + 1) + ' of ' + list.length);
-    if (reply === 'done') return true;  // also sent at once if it already has this animation
+    if (reply === 'done') break;  // also sent at once if it already has this animation
   }
   return true;
-}
+});
+const setBrightness = percent => inTurn(async () => {
+  if (pipe && device.gatt.connected) await write(pipe, new Uint8Array([5, 0, 4, 0x80, percent]));
+});
 
 // ---------- order ----------
 function* endlessShuffle(ids) {
@@ -315,54 +348,58 @@ async function play(frames) {
     await sleep(frames[i].ms);
   }
 }
-let run = 0, wake = () => {}, lock = null;
+let run = 0, running = false, lock = null, reason = null, wake = () => {};
 async function keepAwake() {
-  try { if (run && running && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch { /* not offered */ }
+  try { if (running && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch { /* not offered */ }
 }
-let running = false;
 document.addEventListener('visibilitychange', keepAwake);
 const pause = ms => new Promise(r => { const t = setTimeout(r, Math.max(0, ms)); wake = () => { clearTimeout(t); r(); }; });
+const nudge = why => { reason = why; wake(); };  // cuts the wait short: 'next', 'again' or 'time'
 
 function setRunning(on) {
   running = on;
-  $('go').disabled = $('test').disabled = $('range').disabled = $('secs').disabled = on;
-  $('skip').disabled = $('stop').disabled = !on;
+  $('go').classList.toggle('on', on); $('go').setAttribute('aria-label', on ? 'Stop' : 'Connect and start');
+  $('go').lastElementChild.textContent = on ? 'Stop' : 'Start';
+  $('test').disabled = $('range').disabled = on; $('skip').disabled = !on;
   if (on) keepAwake(); else { lock?.release().catch(() => {}); lock = null; }
 }
-function ids() { const [a, b] = $('range').value.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); }
+const ids = () => { const [a, b] = $('range').value.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); };
+const seconds = () => Math.min(3600, Math.max(15, Number($('secs').value) || 15));
 
 async function start() {
   if (!navigator.bluetooth) {
-    say(window.isSecureContext ? 'This browser has no Bluetooth support. Use Chrome on Android, or the Bluefy browser on iPhone.'
+    say(window.isSecureContext ? 'No Bluetooth in this browser. Use Chrome on Android, or Bluefy on iPhone.'
       : 'Bluetooth only works when this page is opened from an https:// address.');
     return;
   }
   try {
     if (!device) device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'IDM-' }], optionalServices: SERVICES });
-  } catch (error) { say(error.name === 'NotFoundError' ? 'No display chosen. Check that it is on and the iDotMatrix app is closed.' : 'Bluetooth: ' + error.message); return; }
-  const me = ++run, alive = () => me === run, seconds = Math.min(3600, Math.max(15, Number($('secs').value) || 60));
-  $('secs').value = seconds;
+  } catch (error) { say(error.name === 'NotFoundError' ? 'No display chosen. Is it on, and the iDotMatrix app closed?' : 'Bluetooth: ' + error.message); return; }
+  const me = ++run, alive = () => me === run;
   setRunning(true); say('Connecting to ' + device.name + '...');
-  let shown = null, speed = 5000, current = null;
+  let shown = null, speed = 5000, current = null, misses = 0;
   // Uploads one animation, retrying if needed. True once shown, false if given up or stopped.
   const send = async (id, frames) => {
-    for (let failures = 0; alive() && failures < 4;) {
-      try { await openPipe(); }
+    const gif = writeGif(correct(frames));
+    for (let failures = 0; alive() && failures < 5;) {
+      try { await inTurn(openPipe); }
       catch (error) { if (error.fatal) throw error; if (!alive()) return false; say('Lost the display (' + error.message + '). Trying again...'); await pause(5000); continue; }
-      const gif = writeGif(correct(frames)), began = performance.now();
+      const began = performance.now();
       try {
         if (!await upload(gif, alive)) return false;
-        const took = Math.max(1, performance.now() - began); speed = gif.length / took * 1000;
-        say('Showing #' + id + '. ' + (canAnswer ? 'Confirmed ' : 'Sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + (took / 1000).toFixed(1) + ' s.');
+        const took = Math.max(1, performance.now() - began); speed = gif.length / took * 1000; misses = 0; wayWorked = true;
+        say('#' + id + ' · ' + (canAnswer ? 'confirmed ' : 'sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + (took / 1000).toFixed(1) + ' s'
+          + (canAnswer && WAYS[way].quick ? ' (quick)' : ''));
         return true;
       } catch (error) {
         if (!alive()) return false;
-        failures++;
-        say('Upload of #' + id + ' failed (' + error.message + '). Trying again...');
-        if (canAnswer && !everAnswered && failures > 1) neverAnswers = true;
-        else if (failures > 1 && chunk < CHUNKS.length - 1) chunk++;
-        if (failures > 1 || !device.gatt.connected) { device.gatt.disconnect(); pipe = null; }
-        await pause(1500);
+        failures++; misses++;
+        say('#' + id + ' failed (' + error.message + '). Trying again...');
+        if (!device.gatt.connected) pipe = null;
+        else if (canAnswer && !everAnswered && failures > 3) { neverAnswers = true; way = 2; }
+        else if (way < WAYS.length - 1 && misses > (wayWorked ? 1 : 0)) { way++; wayWorked = false; misses = 0; }
+        if (failures > 1) { device.gatt.disconnect(); pipe = null; }
+        await pause(1000);
       }
     }
     return false;
@@ -370,47 +407,62 @@ async function start() {
   try {
     for (const id of endlessShuffle(ids())) {
       let frames, size;
-      try { frames = await loadFrames(id); size = writeGif(correct(frames)).length; }
+      const prepare = async () => { frames = await loadFrames(id); size = writeGif(correct(frames)).length; };
+      try { await prepare(); }
       catch (error) { if (!alive()) return; say('Skipped #' + id + ': ' + error.message); await pause(3000); if (!alive()) return; continue; }
       while (alive() && shown !== null) {
-        if (!redo) await pause(shown + seconds * 1000 - size / speed * 1000 - performance.now());
-        if (!redo || !alive()) break;
-        redo = false;  // the colour slider moved: send the same one again, keeping its turn
-        await send(current.id, current.frames);
+        if (!reason) await pause(shown + seconds() * 1000 - size / speed * 1000 - performance.now());
+        const why = reason; reason = null;
+        if (why === 'time') continue;     // the seconds changed: work out the wait again
+        if (why !== 'again') break;       // time is up, or Next was tapped
+        current.frames = await loadFrames(current.id);  // colour or background changed: resend this one
+        await send(current.id, current.frames); play(current.frames);
+        await prepare();
       }
-      redo = false;
+      reason = null;
       if (!alive()) return;
       if (await send(id, frames)) { shown = performance.now(); current = { id, frames }; play(frames); }
       if (!alive()) return;
+      if (reason === 'next') reason = null;  // tapped while this one was already on its way
     }
   } catch (error) { if (alive()) { say(error.message); device = null; } }
   finally { if (alive()) { run++; setRunning(false); } }
 }
-let redo = false;
-const showDepth = () => { $('depthNow').textContent = $('depth').value + '%'; };
-try { const saved = localStorage.getItem('depth'); if (saved !== null) $('depth').value = saved; } catch { /* not kept */ }
-showDepth();
-$('depth').oninput = showDepth;
-$('depth').onchange = () => {
-  try { localStorage.setItem('depth', $('depth').value); } catch { /* not kept */ }
-  if (running) { redo = true; wake(); }
-};
-$('go').onclick = start;
-$('skip').onclick = () => { wake(); };
-$('stop').onclick = () => { run++; wake(); setRunning(false); device?.gatt.disconnect(); pipe = null; say('Stopped. The display may keep the last picture.'); };
-$('test').onclick = async () => {
-  const all = ids(), id = all[Math.floor(Math.random() * all.length)];
-  try { say('Loading #' + id + '...'); play(await loadFrames(id)); say('Preview of #' + id + ', as it will be cropped.'); }
+function stop() { run++; wake(); setRunning(false); device?.gatt.disconnect(); pipe = null; say('Stopped. The display may keep the last picture.'); }
+
+let previewed = null;
+async function preview(id) {
+  try { say('Loading #' + id + '...'); play(await loadFrames(id)); previewed = id; say('#' + id + ' · preview only'); }
   catch (error) { say('Could not load #' + id + ': ' + error.message); }
+}
+$('go').onclick = () => running ? stop() : start();
+$('skip').onclick = () => nudge('next');
+$('test').onclick = () => { const all = ids(); preview(all[Math.floor(Math.random() * all.length)]); };
+$('colour').onclick = () => {
+  const on = $('colour').getAttribute('aria-pressed') === 'false';
+  $('colour').setAttribute('aria-pressed', on); keep('colour', on);
+  if (running) nudge('again'); else if (previewed) preview(previewed);
 };
+$('secs').onchange = () => { $('secs').value = seconds(); keep('secs', seconds()); if (running) nudge('time'); };
+$('range').onchange = () => keep('range', $('range').value);
+const label = () => { $('depthNow').textContent = $('depth').value + '%'; $('brightNow').textContent = kept.bright ? $('bright').value + '%' : 'as set'; };
+$('depth').oninput = label;
+$('depth').onchange = () => { keep('depth', $('depth').value); if (running) nudge('again'); };
+$('bright').oninput = () => { kept.bright = $('bright').value; label(); };
+$('bright').onchange = () => { keep('bright', $('bright').value); setBrightness(Number($('bright').value)).catch(() => {}); };
+try { kept.depth ??= localStorage.getItem('depth'); } catch { /* from an earlier version */ }
+for (const name of ['secs', 'range', 'depth', 'bright']) if (kept[name]) $(name).value = kept[name];
+if (kept.colour === false) $('colour').setAttribute('aria-pressed', false);
+label();
 
 // ---------- gallery and saving ----------
 const cropped = async id => writeGif(await loadFrames(id));
 const nameOf = id => String(id).padStart(3, '0') + '.gif';
 let links = [];
+$('close').onclick = () => $('gallery').close();
 const watcher = new IntersectionObserver(items => {
   for (const item of items) if (item.isIntersecting) { watcher.unobserve(item.target); fill(item.target); }
-}, { rootMargin: '300px' });
+}, { root: $('grid'), rootMargin: '300px' });
 async function fill(a) {
   const id = Number(a.dataset.id);
   try {
@@ -425,7 +477,7 @@ $('all').onclick = () => {
     const a = document.createElement('a'), img = document.createElement('img');
     a.dataset.id = id; img.alt = 'Crop of #' + id; a.append(img, '#' + id); watcher.observe(a); return a;
   }));
-  $('grid').scrollIntoView();
+  $('gallery').showModal(); $('grid').scrollTop = 0;
 };
 function makeZip(files) {  // plain zip without compression, as GIFs are already compressed
   const enc = new TextEncoder(), body = [], index = []; let at = 0, indexSize = 0;
@@ -448,9 +500,9 @@ $('zip').onclick = async () => {
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (todo.length) { const id = todo.shift();
       try { files.push([nameOf(id), await cropped(id)]); } catch { failed.push(id); }
-      $('zip').textContent = 'Making crops: ' + (files.length + failed.length) + ' of ' + total; }
+      $('zip').lastElementChild.textContent = Math.floor((files.length + failed.length) / total * 100) + '%'; }
   }));
-  $('zip').disabled = false; $('zip').textContent = 'Save all the crops as a zip';
+  $('zip').disabled = false; $('zip').lastElementChild.textContent = 'Save';
   if (!files.length) { say('Could not load any sprites. Check your connection.'); return; }
   files.sort((a, b) => a[0] < b[0] ? -1 : 1);
   const a = document.createElement('a'); a.href = URL.createObjectURL(makeZip(files)); a.download = 'crops.zip'; a.click();
