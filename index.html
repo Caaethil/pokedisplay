@@ -17,16 +17,13 @@ main{height:100dvh;max-width:520px;margin:auto;padding:10px 12px;display:flex;fl
 #stage{flex:1 1 0;min-height:120px;container-type:size;display:grid;place-items:center}
 canvas{width:min(100cqw,100cqh);aspect-ratio:1;background:#000;border-radius:12px;image-rendering:pixelated}
 #status{margin:0;height:2.6em;display:grid;align-items:center;overflow:hidden;font-size:15px}
-.set{display:grid;grid-template-columns:auto 1fr 3.4em;gap:2px 10px;align-items:center}
-.set output{text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:36px;margin:0;accent-color:#ffd23f}
 .now{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}
 #left{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{grid-column:1/3;height:6px;border-radius:3px;background:#2c2539;overflow:hidden}
 #fill{height:100%;width:0;background:#ffd23f}
-#who,#dark{padding:0 6px!important;height:44px;font:inherit;font-size:15px;line-height:1.1;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;cursor:pointer;padding:0 8px}
-#who[aria-pressed=true],#dark[aria-pressed=true]{border-color:#ffd23f;color:#ffd23f}
-.trio{display:grid;grid-template-columns:1fr auto 6em;gap:8px}
+#who,#dark,#bar{padding:0 6px!important;height:44px;font:inherit;font-size:15px;line-height:1.1;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;cursor:pointer;padding:0 8px}
+#who[aria-pressed=true],#dark[aria-pressed=true],#bar[aria-pressed=true]{border-color:#ffd23f;color:#ffd23f}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pair{display:grid;grid-template-columns:1fr 6.6em;gap:8px}
 select,.secs{width:100%;height:44px;font:inherit;border-radius:10px;border:1px solid #6b5f80;background:#2c2539;color:inherit;padding:0 10px}
 .secs{display:flex;align-items:center;gap:4px}
@@ -48,6 +45,8 @@ dialog[open]{display:flex;flex-direction:column}
 dialog header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
 #close{width:44px;height:44px;border:0;border-radius:10px;background:#2c2539;color:inherit}
 #grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));align-content:start;gap:10px;padding:4px 12px 20px}
+#credit{margin:0;padding:8px 12px 12px;font-size:13px;color:#c3b8d4}
+#credit a{color:#ffd23f}
 #grid a{color:inherit;text-decoration:none;text-align:center;font-size:14px;min-height:104px}
 #grid img{display:block;width:100%;aspect-ratio:1;background:#000;border-radius:8px;image-rendering:pixelated}
 </style>
@@ -56,25 +55,31 @@ dialog header{display:flex;align-items:center;justify-content:space-between;padd
 <main>
 <div id="stage"><canvas id="view" width="32" height="32" role="img" aria-label="What the display is showing"></canvas></div>
 <div class="now"><p id="status" role="status">Close the iDotMatrix app, then tap Start.</p><div id="left" role="timer" aria-live="off"></div><div class="bar"><div id="fill"></div></div></div>
-<div class="set">
-<label for="light">Lightness</label><input id="light" type="range" min="-75" max="75" step="5" value="0"><output id="lightNow" for="light"></output>
-<label for="depth">Intensity</label><input id="depth" type="range" min="0" max="100" step="5" value="50"><output id="depthNow" for="depth"></output>
-</div>
 <div class="pair">
 <select id="range" aria-label="Pokémon to show">
-<option value="1-649">All 649</option>
-<option value="1-151">1 to 151 (Kanto)</option>
-<option value="152-251">152 to 251 (Johto)</option>
-<option value="252-386">252 to 386 (Hoenn)</option>
-<option value="387-493">387 to 493 (Sinnoh)</option>
-<option value="494-649">494 to 649 (Unova)</option>
+<option value="1-1025">Everything (1025)</option>
+<option value="1-649">Black &amp; White originals (649)</option>
+<option value="animated">Everything animated (889)</option>
+<option value="1-151">Kanto</option>
+<option value="152-251">Johto</option>
+<option value="252-386">Hoenn</option>
+<option value="387-493">Sinnoh</option>
+<option value="494-649">Unova</option>
+<option value="650-721">Kalos</option>
+<option value="722-809">Alola</option>
+<option value="810-898">Galar</option>
+<option value="899-905">Hisui</option>
+<option value="906-1025">Paldea</option>
 </select>
-<label class="secs"><small>Show</small><input id="secs" type="number" inputmode="numeric" min="15" max="3600" value="15" aria-label="Seconds each">s</label>
+<label class="secs"><small>Show</small><input id="secs" type="number" inputmode="numeric" min="3" max="3600" value="15" aria-label="Seconds each">s</label>
 </div>
-<div class="trio">
+<div class="pair">
 <button id="who" aria-pressed="false">Who's That Pokémon?</button>
-<button id="dark" aria-pressed="false" disabled>Silhouette</button>
 <label class="secs"><small>Name</small><input id="reveal" type="number" inputmode="numeric" min="3" max="60" value="5" aria-label="Name reveal time in seconds">s</label>
+</div>
+<div class="duo">
+<button id="dark" aria-pressed="false" disabled>Silhouette</button>
+<button id="bar" aria-pressed="true" disabled>Progress bar</button>
 </div>
 <div class="keys">
 <button id="go" aria-label="Connect and start"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg><span>Start</span></button>
@@ -88,17 +93,24 @@ dialog header{display:flex;align-items:center;justify-content:space-between;padd
 <dialog id="gallery" aria-label="All the crops">
 <header><b>Tap one to save it</b><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <div id="grid"></div>
+<p id="credit">1 to 649: Pokémon Black and White sprites, via <a href="https://github.com/PokeAPI/sprites">PokéAPI</a>. 650 on: fan-made, from the <a href="https://github.com/pagefaultgames/pokerogue-assets">PokéRogue</a> artists and the Smogon Sprite Project (<a href="https://github.com/pagefaultgames/pokerogue/blob/beta/CREDITS.md">credits</a>), cropped here, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
 </dialog>
 <script>
 {
 'use strict';
 const SIZE = 32;
+// 1 to 649: the official Black and White sprites. 650 on: fan-made sprites in the same style, from
+// PokeRogue (CC BY-NC-SA 4.0), fixed to one version so the crops always match.
+const FAN_BASE = 'https://raw.githubusercontent.com/pagefaultgames/pokerogue-assets/09e17de735942cf90b23cb90bcb0968df123a9e8/images/pokemon/';
+// One entry each from 650: 'e' means the exp folder, the rest is the form's file name ending.
+const FAN_FILES = ',,,,,,,,,,,e,e,e,e,e,e-meadow,,,e-red,e-red,e-red,,e,,,e,,,,,,e,e,e,e,,,,,,,,,,,e,e,,e,,,e,,e,e,e,,,,,,e,e,,e,e-active,,,,e,,e,e,e,,,,e,e,e,e,e,e,e,e,e,e,e,,,e,e,e,e,e,,e,e,,,e,e,,,e,e,e,,,,e,e,e,,e,,,,,,e,e,e,e,,e,,-disguised,e,,,,,,,,,,e,e,e,e,e,,,e,e,e,,e,,,e,e,,,,e,e,e,e,e,,,,e,e,e,,,e,e,e,e,e,e,,,e,e,e,e,e,e,e,e,,,,,,,,,e,,,,,e,e,e,e,e,e,e,e,e,e,e,e,e,e,e,,,e,e,e,,,e,e,,,e,e,e,e,e,e,e,e,,e,e,e,e,e,,e,e,e,e,e,e,e,e,,e,e,,e,,-incarnate,,,,,,,,,,,,,,e,e,,,,e,e-four,,,,,,-green-plumage,,,,,,,e,e,e,e,e,e,e,e,,,e,e,,,,,,,,,,,,,e,e,e-zero,,,e,e,,,,,e,e,e,,,-curly,,,e,e,e,,,,,,e,,,,e,e,,,,,,,,,,,,e,-apex-build,-ultimate-mode,,,,-counterfeit,-unremarkable,,,,-teal-mask,,,,,,,,'.split(',');
+const STILL = new Set([652,653,654,655,657,658,659,660,675,677,678,679,680,681,686,687,689,690,695,701,709,710,711,717,721,725,726,727,758,766,767,768,788,799,815,819,820,827,828,840,841,842,849,865,870,884,905,906,907,908,909,910,911,912,913,914,915,916,917,918,921,922,923,926,927,928,929,930,931,932,933,934,935,936,937,946,947,950,951,952,953,954,955,956,957,958,959,960,961,965,966,969,970,971,972,976,977,978,979,984,985,986,987,988,990,991,992,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1007,1008,1009,1010,1011,1012,1013,1014,1015,1016,1017,1018,1020,1021,1022,1023,1024,1025]);  // no animation exists for these yet
 const URL_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/';
 // Left,top corner of the 32x32 crop for each Pokemon, in Pokedex order.
-const CROPS = '1,6;9,18;16,33;5,2;3,1;3,33;3,1;8,16;11,5;1,2;2,5;14,15;1,3;0,1;28,19;1,3;25,37;3,0;3,11;3,9;1,3;8,26;3,4;36,9;6,7;33,10;1,1;10,10;2,1;3,9;21,3;2,4;3,19;15,10;8,2;11,3;1,4;28,6;7,8;8,31;2,4;36,27;3,17;9,10;14,15;6,3;15,17;5,13;36,30;3,0;5,2;5,15;1,1;2,6;15,5;17,20;23,9;2,6;3,3;1,1;19,9;26,1;20,3;17,7;29,8;3,1;10,16;19,10;5,0;13,16;16,12;12,11;35,13;10,10;20,6;20,12;1,3;3,5;5,22;2,2;2,1;16,10;7,2;2,8;23,2;5,3;3,18;16,5;28,25;2,4;19,23;14,24;23,14;17,15;3,20;10,5;18,2;12,4;25,23;5,0;8,14;17,9;20,23;13,5;16,10;32,25;0,1;19,1;27,7;16,32;4,15;10,8;12,1;9,3;19,0;0,3;6,6;12,17;9,21;12,8;17,17;16,5;8,13;15,2;22,10;20,4;26,19;2,18;2,15;4,43;2,3;6,0;3,12;11,6;1,10;3,17;6,6;3,12;13,21;4,3;17,6;20,28;24,5;15,19;21,11;31,40;7,3;13,9;13,6;19,4;1,14;0,16;2,25;4,7;2,4;5,19;1,9;0,21;3,10;8,9;13,10;15,6;9,12;3,10;6,10;8,9;4,-2;10,18;32,19;18,12;15,21;5,10;2,1;12,12;5,4;0,13;2,7;3,2;2,6;2,1;3,2;4,8;4,3;19,19;19,11;10,25;13,28;10,3;13,23;2,2;-3,8;2,2;20,12;5,1;13,1;1,17;0,9;2,4;4,15;5,16;-3,6;13,7;1,9;2,9;16,12;0,12;27,12;12,23;5,3;11,6;5,7;25,8;7,1;13,21;18,5;-1,1;23,11;2,5;5,15;2,-3;7,23;5,10;2,2;17,1;11,7;18,28;1,15;3,2;2,4;8,16;7,1;20,15;9,1;8,24;18,1;3,2;29,26;0,8;14,9;0,9;10,3;13,1;4,11;35,4;4,12;1,13;10,11;14,4;40,47;16,47;2,18;3,6;14,14;9,2;0,9;19,9;9,1;2,14;9,12;12,9;0,3;3,8;1,9;4,7;1,7;6,9;13,12;10,5;21,13;6,6;6,6;19,20;2,5;3,8;20,10;1,0;4,1;13,5;21,2;-4,0;2,7;7,1;20,8;8,20;6,13;4,3;2,0;15,9;35,5;8,-2;7,12;2,7;6,9;13,19;6,14;16,9;22,8;1,17;2,2;4,11;8,9;7,5;40,10;0,0;2,12;18,5;5,7;6,16;1,2;3,11;0,10;3,12;13,8;8,2;11,9;1,11;7,2;9,9;9,32;20,1;37,31;2,1;4,24;4,17;2,18;13,5;4,9;2,1;2,27;8,9;12,5;19,3;14,9;14,9;17,10;11,6;12,14;25,17;3,1;10,20;15,4;15,3;4,3;16,13;14,9;7,15;6,12;13,1;3,13;11,12;8,9;21,3;2,17;6,8;6,9;16,6;11,2;2,2;8,10;8,15;0,2;9,21;3,3;4,2;5,5;5,5;9,34;8,9;2,15;1,2;3,1;3,10;5,6;1,4;29,7;23,15;21,7;26,6;24,2;12,6;12,7;25,28;3,1;21,24;13,6;16,1;0,8;3,20;4,40;1,12;11,15;7,13;-1,3;13,2;28,2;2,5;1,6;9,6;4,8;5,2;7,8;21,10;3,2;6,4;2,4;-2,19;21,2;5,3;9,4;7,8;8,25;9,13;13,16;22,8;11,8;18,2;2,18;3,1;6,3;2,4;4,3;0,2;1,4;22,30;3,9;18,8;7,27;21,9;10,18;22,3;8,19;15,13;2,22;2,18;8,19;8,14;33,29;5,16;4,21;-1,15;2,8;15,17;8,17;14,0;12,4;7,3;9,3;6,6;4,2;7,4;10,13;31,7;6,3;7,3;24,4;9,15;10,28;12,23;20,4;28,11;10,16;24,15;22,15;14,4;28,6;32,13;17,13;14,4;21,47;3,16;13,13;27,17;26,8;3,5;16,8;8,14;26,11;1,9;29,13;3,1;9,17;10,7;5,3;8,10;21,6;30,8;33,8;6,8;6,8;2,15;30,26;1,3;0,5;14,17;1,0;1,3;35,3;0,11;7,10;23,9;0,4;1,8;16,12;4,5;3,4;4,8;0,8;15,4;19,7;0,13;4,6;11,21;5,8;18,8;5,7;12,4;6,4;23,30;1,1;0,7;5,3;4,8;1,9;-4,6;14,6;19,8;26,10;35,38;20,8;12,11;8,4;7,28;14,30;38,7;2,10;5,7;33,1;25,9;15,2;0,3;8,11;6,8;3,3;19,25;23,26;10,18;15,28;3,15;12,13;9,10;1,4;6,2;42,4;3,6;19,16;17,18;2,3;14,30;2,3;2,17;44,28;13,3;42,20;10,11;19,2;8,6;9,25;8,7;35,10;4,8;5,3;10,10;17,9;1,4;8,8;16,2;1,3;17,22;31,13;4,0;44,2;22,6;11,11;4,11;2,4;2,16;14,16;0,19;36,18;1,2;18,10;13,14;26,18;3,31;6,3;17,14;0,7;14,31;1,0;14,11;14,14;7,-6;1,14;7,8;1,6;8,8;0,11;15,8;30,43;1,5;6,5;3,7;0,1;23,4;16,24;5,6;1,18;14,13;9,16;20,3;13,15;11,1;30,3;13,2;9,4;20,14;1,8;18,45;13,12;19,6;22,3;7,0;4,6;1,10;5,28;2,14;25,24;1,11;12,9;10,8;32,18;35,7;14,2;14,9;24,6;5,39;6,8;7,5;8,7'.split(';').map(p => p.split(',').map(Number));
+const CROPS = '1,6;9,18;16,33;5,2;3,1;3,33;3,1;8,16;11,5;1,2;2,5;14,15;1,3;0,1;28,19;1,3;25,37;3,0;3,11;3,9;1,3;8,26;3,4;36,9;6,7;33,10;1,1;10,10;2,1;3,9;21,3;2,4;3,19;15,10;8,2;11,3;1,4;28,6;7,8;8,31;2,4;36,27;3,17;9,10;14,15;6,3;15,17;5,13;36,30;3,0;5,2;5,15;1,1;2,6;15,5;17,20;23,9;2,6;3,3;1,1;19,9;26,1;20,3;17,7;29,8;3,1;10,16;19,10;5,0;13,16;16,12;12,11;35,13;10,10;20,6;20,12;1,3;3,5;5,22;2,2;2,1;16,10;7,2;2,8;23,2;5,3;3,18;16,5;28,25;2,4;19,23;14,24;23,14;17,15;3,20;10,5;18,2;12,4;25,23;5,0;8,14;17,9;20,23;13,5;16,10;32,25;0,1;19,1;27,7;16,32;4,15;10,8;12,1;9,3;19,0;0,3;6,6;12,17;9,21;12,8;17,17;16,5;8,13;15,2;22,10;20,4;26,19;2,18;2,15;4,43;2,3;6,0;3,12;11,6;1,10;3,17;6,6;3,12;13,21;4,3;17,6;20,28;24,5;15,19;21,11;31,40;7,3;13,9;13,6;19,4;1,14;0,16;2,25;4,7;2,4;5,19;1,9;0,21;3,10;8,9;13,10;15,6;9,12;3,10;6,10;8,9;4,-2;10,18;32,19;18,12;15,21;5,10;2,1;12,12;5,4;0,13;2,7;3,2;2,6;2,1;3,2;4,8;4,3;19,19;19,11;10,25;13,28;10,3;13,23;2,2;-3,8;2,2;20,12;5,1;13,1;1,17;0,9;2,4;4,15;5,16;-3,6;13,7;1,9;2,9;16,12;0,12;27,12;12,23;5,3;11,6;5,7;25,8;7,1;13,21;18,5;-1,1;23,11;2,5;5,15;2,-3;7,23;5,10;2,2;17,1;11,7;18,28;1,15;3,2;2,4;8,16;7,1;20,15;9,1;8,24;18,1;3,2;29,26;0,8;14,9;0,9;10,3;13,1;4,11;35,4;4,12;1,13;10,11;14,4;40,47;16,47;2,18;3,6;14,14;9,2;0,9;19,9;9,1;2,14;9,12;12,9;0,3;3,8;1,9;4,7;1,7;6,9;13,12;10,5;21,13;6,6;6,6;19,20;2,5;3,8;20,10;1,0;4,1;13,5;21,2;-4,0;2,7;7,1;20,8;8,20;6,13;4,3;2,0;15,9;35,5;8,-2;7,12;2,7;6,9;13,19;6,14;16,9;22,8;1,17;2,2;4,11;8,9;7,5;40,10;0,0;2,12;18,5;5,7;6,16;1,2;3,11;0,10;3,12;13,8;8,2;11,9;1,11;7,2;9,9;9,32;20,1;37,31;2,1;4,24;4,17;2,18;13,5;4,9;2,1;2,27;8,9;12,5;19,3;14,9;14,9;17,10;11,6;12,14;25,17;3,1;10,20;15,4;15,3;4,3;16,13;14,9;7,15;6,12;13,1;3,13;11,12;8,9;21,3;2,17;6,8;6,9;16,6;11,2;2,2;8,10;8,15;0,2;9,21;3,3;4,2;5,5;5,5;9,34;8,9;2,15;1,2;3,1;3,10;5,6;1,4;29,7;23,15;21,7;26,6;24,2;12,6;12,7;25,28;3,1;21,24;13,6;16,1;0,8;3,20;4,40;1,12;11,15;7,13;-1,3;13,2;28,2;2,5;1,6;9,6;4,8;5,2;7,8;21,10;3,2;6,4;2,4;-2,19;21,2;5,3;9,4;7,8;8,25;9,13;13,16;22,8;11,8;18,2;2,18;3,1;6,3;2,4;4,3;0,2;1,4;22,30;3,9;18,8;7,27;21,9;10,18;22,3;8,19;15,13;2,22;2,18;8,19;8,14;33,29;5,16;4,21;-1,15;2,8;15,17;8,17;14,0;12,4;7,3;9,3;6,6;4,2;7,4;10,13;31,7;6,3;7,3;24,4;9,15;10,28;12,23;20,4;28,11;10,16;24,15;22,15;14,4;28,6;32,13;17,13;14,4;21,47;3,16;13,13;27,17;26,8;3,5;16,8;8,14;26,11;1,9;29,13;3,1;9,17;10,7;5,3;8,10;21,6;30,8;33,8;6,8;6,8;2,15;30,26;1,3;0,5;14,17;1,0;1,3;35,3;0,11;7,10;23,9;0,4;1,8;16,12;4,5;3,4;4,8;0,8;15,4;19,7;0,13;4,6;11,21;5,8;18,8;5,7;12,4;6,4;23,30;1,1;0,7;5,3;4,8;1,9;-4,6;14,6;19,8;26,10;35,38;20,8;12,11;8,4;7,28;14,30;38,7;2,10;5,7;33,1;25,9;15,2;0,3;8,11;6,8;3,3;19,25;23,26;10,18;15,28;3,15;12,13;9,10;1,4;6,2;42,4;3,6;19,16;17,18;2,3;14,30;2,3;2,17;44,28;13,3;42,20;10,11;19,2;8,6;9,25;8,7;35,10;4,8;5,3;10,10;17,9;1,4;8,8;16,2;1,3;17,22;31,13;4,0;44,2;22,6;11,11;4,11;2,4;2,16;14,16;0,19;36,18;1,2;18,10;13,14;26,18;3,31;6,3;17,14;0,7;14,31;1,0;14,11;14,14;7,-6;1,14;7,8;1,6;8,8;0,11;15,8;30,43;1,5;6,5;3,7;0,1;23,4;16,24;5,6;1,18;14,13;9,16;20,3;13,15;11,1;30,3;13,2;9,4;20,14;1,8;18,45;13,12;19,6;22,3;7,0;4,6;1,10;5,28;2,14;25,24;1,11;12,9;10,8;32,18;35,7;14,2;14,9;24,6;5,39;6,8;7,5;8,7;2,6;17,9;28,6;3,5;12,10;33,9;2,7;12,1;7,5;2,10;32,8;3,5;17,21;38,32;-2,12;27,5;29,36;2,6;6,9;6,1;11,32;23,5;1,9;4,10;-1,2;16,0;0,2;-1,3;5,9;1,10;16,16;10,32;2,6;7,8;3,5;6,16;13,8;24,13;4,19;20,11;0,1;6,11;16,2;54,37;13,12;16,0;3,6;7,13;1,6;5,11;5,15;17,6;13,3;4,6;-2,2;2,16;5,3;40,25;19,11;28,14;5,7;17,41;4,11;7,14;14,14;20,10;23,10;22,24;15,18;13,15;11,8;15,34;0,1;27,1;7,9;1,1;2,7;24,3;10,14;15,14;24,17;4,3;3,2;14,0;2,4;1,1;2,-4;3,10;16,28;25,14;37,28;21,28;2,8;14,2;5,2;1,5;8,15;11,11;26,29;7,14;4,17;1,3;20,26;-1,13;30,8;-3,15;32,19;1,4;1,0;3,10;17,17;4,9;6,8;8,5;9,10;13,14;4,6;2,10;18,10;15,17;30,15;18,1;8,16;9,15;7,9;8,3;26,8;0,10;23,10;1,8;20,5;30,10;27,24;10,2;13,7;26,22;26,26;20,26;14,14;28,18;13,8;10,11;36,5;7,4;28,2;24,6;32,3;39,16;22,25;34,4;29,19;7,9;0,10;2,12;18,8;31,31;34,1;10,3;0,0;35,5;4,8;14,9;22,9;2,9;4,9;7,3;4,13;0,7;2,6;1,12;4,16;26,13;21,29;4,2;-1,10;4,10;8,20;0,10;1,2;5,3;11,19;9,5;5,18;2,7;2,11;1,4;3,3;1,7;13,16;16,22;-4,0;16,4;1,15;4,3;2,14;5,9;31,12;5,6;2,6;10,3;2,0;14,13;10,1;15,7;7,4;17,0;7,11;15,11;19,7;9,5;12,8;30,9;8,6;8,11;30,32;30,44;18,6;33,6;5,20;5,18;16,8;6,8;1,-3;12,29;22,5;8,14;4,5;0,7;28,3;13,8;8,6;7,7;8,4;14,6;14,3;3,2;9,8;19,3;2,3;6,15;12,28;5,3;13,13;20,3;36,14;20,29;2,12;2,6;12,22;24,30;50,33;8,28;9,43;7,11;34,39;12,10;1,1;2,3;11,10;1,10;2,8;4,8;-1,1;4,1;14,8;1,3;2,4;4,14;20,8;3,11;6,5;-2,0;0,1;8,3;1,1;1,1;4,0;3,6;-6,-1;0,1;24,16;31,20;-2,-1;7,0;30,2;32,30;32,12;28,16;-4,1;15,2;9,4;32,5;8,9;11,15;0,-1;15,4;4,4;9,10;0,7;23,10;15,0;-2,0;18,1;0,0;9,30;-2,0;1,0;1,2;1,6;28,40;-4,0;8,0;19,26;11,55;11,55;3,4;8,8;21,4;5,8;0,-2;12,19;0,16;0,18;14,2;8,4;17,17;1,11;24,24;-1,5;14,20;4,17;5,10;1,21;15,31;28,20;5,7;21,6;8,13;6,16;13,19;16,3;12,1;31,1;14,15;22,15;7,8;2,0;2,9;22,0;3,8;9,6;30,10;2,0;8,28;1,-1;40,27;10,15;6,10;26,10;66,14;8,3;0,20;34,24;30,26;24,5;14,4;6,1;24,16;16,1;14,4;14,38;16,4;1,12;1,8;7,6;8,3'.split(';').map(p => p.split(',').map(Number));
 // Background gradient for each Pokemon, in the same order: top then bottom colour, 12 hex digits.
 // Kept apart from CROPS, so moving a crop never disturbs its background.
-const BACKGROUNDS = 'fee9e8f6a7dcfee9e8eea9e8fee9e8f6a7dcdbf3feacc3fedbf3fe59dcd2d6f5ffc2baffffe7f1daaffcf3f5a261dcc6bcfdf89bd790ebedfe6fd2ffffe7f1ceb5ffe7f8b4ffcf7ef5e9ff87cdffebedfe6fd2ffd7fdb255dae1eeecff70d2ffe6effe61d5f8e6effe61d5f8befcff7ddbaaebedfe58d8edbcfdf887cdffeeecff87cdffdefac26edcb8d5fcccebd973ebedfee5acf3fae7ffb8beffcef7ffb7befff5e9fffda5cefaf1b2ffaf81faf1b2fbb275ffe7f1feac9ef3f5a28cd99cd5fcccebd973faf1b26ddcb9d6f5ff62ddc6cef7ff6fdcb8dbf3fe59dcd2fae7ffb8beffc6ffd258dcd5c7ffd1dcdf79faf1b2ffaf81f3f5a2f4b76efae7ffffa8b5defac2f8d471bcfdf8cce483dbf3fe59dcd2dbf3fe59dcd2d5fcccebd973d5fcccf8d471fae7ff95c9ffdbf3fe63ddc5ebedfee5acf3e0f1ffdbaffcfce6ff98c9fefaf1b2feac9dd6f5ffa1c6ffe0f1ff55dae2ebedfe6fd2ffbcfdf870d1fff3f5a2fbb275faf1b29bd790f3f5a2fbb275f5e9ffaec2fefae7ffb8beffebedfee5acf3ffe7f1feac9ed5fcccebd973faf1b2fbb275f5e9ff96c9fff5e9ff87cdffebedfee5acf3faf1b2ffaf81f3f5a2f4b76effe5fcc2baffffe5fcc2bafffae7ffb8befff5e9ff87cdffd6f5ff62ddc6bcfdf870d1ffdefac255dbe1d5fcccebd973ffe7f1ffae82fae7ffb8befff5e9ff87cdffbcfdf870d1ffe7f8b47ddbaafaf1b29bd790d5fcccebd973d5fcccebd973e7f8b4ffcf7efaf1b29bd790d5fcccebd973defac2f8d471faf1b29bd790d5fcccebd973ebedfee5acf3ffe7f1daaffcd6f5ff62ddc6f5e9ff87cdffc6ffd258dcd5d7fdb255dae1e0f1ff55dae2fae7ffb8befffaf1b26ddcb9defac261dcc6dbf3fe59dcd2dbf3fe63ddc5d6f5ffa1c6ffcef7ff6fdcb8d5fccc58dcd4f3f5a2fbb275faf1b29bd790c7ffd158d8edfaf1b2ffaf81ebedfe6fd2fffee9e8f6a7dcfee9e5fda5cec7ffd2dcdf7adefac255dbe1e6effedcaffbbcfdf8cce483faf1b29bd790ffe7f1daaffcd6f5ffa1c6fffae7ffb8beffe0f1ffcfb5fff5e9ff87cdffdbf3feccb6fedefac261dcc6faf1b26ddcb9ffe7f1daaffcdefac2f8d471cef7ffb7beffffe7f1fbb276ffe7f1daaffce6effe61d5f8c6ffd2ffcf7bf5e9ffffa6c1ffe5fcffa8b5bcfdf870d1ffbefcff86cdfef3f5a28cd99cffe7f1daaffcfaf1b2ffaf81ebedfe6fd2ffe6effe61d5f8faf1b2fbb275d5fcccebd973befcffadc2fee7f8b4fbb276c6ffd2dbdf7affe7f1daaffcebedfef6a6dcebedfe6fd2ffe0f1ffc3bafffae7ffffa6c1fae7ffb8beffd5fcccf8d471ffe7f1feac9efaf1b2feac9dc6ffd255dae2eeecffefa9e7cef7ff94c9fff5e9ff87cdffd6f5ffc2baffbcfdf88bd99debedfef6a6dcbefcff8cd99cdefac2f8d471ffe7f1feac9ec3fde8abd383ebedfee5acf3befcff86cdfedefac259dcd4c6ffd2dbdf7afaf1b2ffaf81ebedfee5acf3ffe7f1daaffcf5e9fffda5cec7ffd1dcdf79ebedfef6a6dcf5e9ff87cdfffaf1b2fbb275f3f5a2fbb275fae7ffb8befffae7ffb8beffbcfdf89bd790ebedfef6a6dcffe7f1feac9ebcfdf870d1ffffe7f1daaffcebedfef6a6dcbefcff86cdfefaf1b2fbb275faf1b2ffaf81d5fcccebd973e7f8b4ffcf7ec3fde858d8eefaf1b26ddcb9faf1b2ffaf81d5fcccebd973faf1b2fbb275ffe7f1ceb5fffaf1b2ffaf81defac2f8d471fce6ffffa6c0d5fcccebd973faf1b2ffaf81defac26edcb8defac259dcd4ffe7f1daaffcbefcff8cd99cbcfdf887cdfffaf1b2fbb275f3f5a2fbb275cef7ff94c9ffdbf3fe59dcd2dbf3fe59dcd2dbf3fe63ddc5dbf3fe59dcd2bcfdf8cce483c6ffd2dbdf7afaf1b2ffaf81befcff8cd99cc7ffd1dcdf79e7f8b47ddbaafaf1b2fbb275d5fccc55dae1d5fcccebd973faf1b2fbb275f3f5a2fbb275f3f5a2fbb275defac2f8d471e0f1ffdbaffcffe7f1ceb5ffd5fccc61dcc7ffe7f1daaffce6effe61d5f8ebedfe6fd2ffe6effe55dae2d6f5ffa1c6ffc7ffd158dcd5bcfdf8cce483d6f5ff62ddc6faf1b29bd790ffe5fcffa8b5faf1b2fbb275ffe5fcffa8b5e5f9a9fbb275d6f5ff8dd99cffe7f1ceb5ffebedfe6fd2ffebedfee5acf3fae7ffffa6c1e0f1ffb8befff5e9ff87cdfff5e9ff87cdfffaf1b29bd790f3f5a28cd99cc3fde8eada73d5fcccebd973f3f5a28cd99cc6ffd261d5f8faf1b26ddcb9dbf3fe59dcd2c7ffd1ebda73bcfdf8cce483defac2f8d471dbf3feacc3fefee9e8f6a7dcebedfef6a6dcf5e9ffaec2febcfdf870d1fffae7ff95c9fffaf1b26ddcb9e7f8b4fbb276d5fcccebd973faf1b29bd790c6ffd255dae2fee9e8fbb275ffebd3ffa6befee9e8f6a7dcffe7f1fbb276defac2f8d471cef7ffb7beffebedfee5acf3befcff7ddbaad5fcccebd973c6ffd255dae2ffe5fcffa8b5defac2f8d471befcff86cdfebcfdf8cce483c3fde8cce484bffef1dbdf7ad6f5ffa1c6ffbcfdf870d1fffaf1b2fbb275faf1b28bd99ddbf3feccb6febefcff7ddbaafaf1b29bd790ffe5fca3c6fef3f5a2fbb275d5fcccebd973d5fcccf8d471defac2f8d471faf1b26ddcb9f5e9ffffa6c1ffe7f1daaffce0f1ffdbaffcffe7f1daaffcc6ffd258dcd5c6ffd2dbdf7af5e9ffffa6c1ffe5fcffa8b5e7f8b459dcd4bcfdf8cce483faf1b29bd790ffe5fcc2bafffaf1b28bd99dfce6ffb9befecef7ff94c9ffdefac255dbe1d5fcccebd973defac26edcb8f5e9ff87cdffdbf3fe59dcd2f5e9fffda5ceebedfee5acf3ffe7f1daaffcffe5fcffa8b5faf1b2ffaf81e5f9a9fbb275c7ffd1dcdf79dcf3ffceb5fff5e9ff87cdffebedfe6fd2fffaf1b2fbb275ffe7f1feac9ebcfdf870d1ffbcfdf870d1ffffe5fcc2baffbefcff8cd99cc6ffd258dcd5ebedfef6a6dcd5fcccf8d471defac26edcb8ffe7f1feac9ed6f5ffa1c6ffdefac255dbe1ebedfef6a6dcfaf1b2ffaf81d5fcccebd973ffe7f1daaffcdefac2f8d471ffe7f1daaffccdffc2f7d471e5f9a9fbb275faf1b2ffaf81fae7ffb8befffaf1b29bd790c6ffd258d8eed7fdb26edcb9faf1b29bd790f3f5a2f4b76ed5fcccebd973c6ffd258dcd5dbf3feccb6fedefac26edcb8faf1b2ffaf81d5fcccf8d471f3f5a2fbb275e7f8b4ffcf7efaf1b2ffaf81d5fcccebd973d6f5ffa1c6fffaf1b2fbb275d5fcccebd973defac2f8d471faf1b29bd790e7f8b47ddbaabcfdf8cce483ffe7f1daaffcf5e9ffffa6c1c6ffd2dbdf7af5e9fffda5cefae7ffb8beffffe5fcffa8b5e0f1ffdbaffce6effe59d8eed6f5ff62ddc6faf1b2ffaf81faf1b2ffaf81fee7f5feaaaad5fccc58dcd4defac255dbe1d5fccc58dcd4eeecff70d2fff5e9ff87cdfffae7ff95c9ffbcfdf870d1fffaf1b29bd790f3f5a2f4b76efaf1b29bd790f5e9fffda5cef3f5a2fbb275d5fcccebd973faf1b28bd99dbefcff86cdfebffef161d5f8ffe7f1daaffdffe7f1ceb5ffbcfdf887cdffc6ffd261d5f8ebedfee5acf3e5f9a958dcd4ebedfee5acf3ffe7f1ceb5ffffebd4cce484ffe9e2f7d471befcff7ddbaadbf3fe59dcd2d6f5ffa1c6ffd5fccc61dcc7c6ffd258dcd5bcfdf887cdffd6f5ffc2baffdefac2f8d471faf1b29bd790faf1b29bd790f3f5a2fbb275bcfdf870d1ffbefcff7ddbaabcfdf887cdfffaf1b2fbb275faf1b2ffaf81ebedfe6fd2ffd5fccc61dcc7c6ffd2dbdf7ad5fcccebd973ffebd4ffaaa8f3f5a28cd99cfaf1b29bd790defac259dcd4ffe5fcffa8b5faf1b2fbb275f3f5a261dcc6f5e9ffaec2fee5effe5fd6f7d5fcccebd973defac2f8d471faf1b2ffaf81d5fcccebd973ffe7f1daaffcfaf1b2ffaf81faf1b2fbb275f3f5a2fbb275d5fcccebd973e5f9a9fbb275d5fcccebd973faf1b2fbb275dbf3fe59dcd2d5fcccebd973faf1b2fbb275fae7ffb8beffdbf3fe59dcd2e5f9a9fbb275ffebd4ffa6c0f5e9ff87cdfff3f5a2fbb275faf1b29bd790c6ffd261d5f8defac2f8d471ffeadafda5ced5fccc61dcc7bcfdf870d1ffcdffc2eada73faf1b2fbb275bcfdf88bd99ddefac2f8d471faf1b2ffaf81d5fcccebd973faf1b29bd790d5fccc58dcd4ffe7f1daaffce0f1ffdbaffcfbe7ffb8befffaf1b2ffaf81f3f5a2fbb275defac255dbe1ffe7f1daaffcd5fccc61dcc7e0f1ffb8befff5e9fffda5cefae7ffaec2fef5e9fffda5cedbf3fe59dcd2ebedfe6fd2ffe6effe61d5f8faf1b29bd790ffeadafda5ceffe7f1daaffcf5e9ff87cdffcef7ffb7beffe0f1ffdbaffcbcfdf887cdfff5e9ffaec2fecef7ff94c9ffdcf3ff61dcc7f5e9fffda5ceffe7f1daaffcdbf3feb6bfffbefcff95c9ffffe7f1daaffcffe5fcffa8b5c6ffd258d8eedefac261dcc6defac2f8d471d5fccc58dcd4cef7ff8dd99bdefac255dbe1faf1b29bd790bcfdf887cdffd5fcccebd973d5fcccebd973faf1b2fbb275f3f5a2fbb275d5fcccebd973defac261dcc6e0f1ff55dae2bcfdf870d1fffaf1b29bd790befcff95c9ffbcfdf88bd99df5e9ffffa6c1ffeadafda5cec6ffd261d5f8faf1b2ffaf81ebedfef6a6dcfae7ffffa6c1f5e9ffffa6c1bcfdf887cdffdefac2f8d471befcff9cd78ffaf1b2fbb275fae7ffb8befff5e9ffffa6c1fae7ffb8befffaf1b2ffaf81fae7ffb8beffdbf3feb6bfffbefcff86cdfedbf3feacc3fedbf3fe59dcd2ffe7f1daaffdbcfdf870d1ffdbf3feb6bfffebedfee5acf3dbf3feccb6fef5e9ffffa6c1bcfdf8cce483f5e9fffda5cef3f5a2f4b76ed5fcccebd973e5effe5fd6f7ebedfe58d8edffebd4ffa6c0bcfdf887cdffe7f8b4ffcf7ebefcff7bdbabd5fccc58d8edfaf1b26ddcb9d5fccc61dcc7defac26edcb8faf1b29bd790ffe7f1daaffcffe5fcffa8b5f5e9fffda5cefaf1b2ffaf81e5f9a9fbb275cdffc2eada73fcf1a79bd78fe5f9a97ddbaaeeecff87cdfff5e9ffaec2fedefac255dbe1ffe7f1daaffcd5fcccebd973d6f5ffc2bafffaf1b29bd790faf1b2fbb275faf1b2ffaf81c6ffd258d8eefae7ffaec2feffe5fcffa8b5f3f5a2fbb275d5fcccebd973faf1b29bd790f3f5a28cd99cd5fcccebd973e5f9a9f4b76efae7ff95c9ffdcf3ffceb5ffffe7f1daaffcdbf3fe59dcd2cdffc2eada73faf1b28bd99dfaf1b2fbb275ffe7f1daaffcffebd4cce484ebedfee5acf3f3f5a2fbb275f3f5a2fbb275d5fcccebd973e7f8b47ddbaabffef1cce484dbf3fe59dcd2ebedfe6fd2ffc6ffd258d8eec3fde8cce484ffe7f1daaffcffe7f1daaffcfaf1b26ddcb9dcf3ff58dcd4f5e9ff87cdfff5e9fffda5ced5fccc58d8edffe7f1ceb5ffbcfdf870d1ffdbf3fe59dcd2e7f8b47ddbaac3fde8eada73c3fde8cce484d5fcccf8d471fcf1a78bd99dc6ffd258d8eefee9e8f6a7dcffe5fcc2bafff5e9ff87cdfffaf1b2feac9df3f5a2f4b76ee5f9a97ddbaaffebd4dbdf7ac7ffd160d5f8faf1b2fbb275bffef196c9fff5e9ffffa6c1faf1b29bd790';
+const BACKGROUNDS = 'fee9e8f6a7dcfee9e8eea9e8fee9e8f6a7dcdbf3feacc3fedbf3fe59dcd2d6f5ffc2baffffe7f1daaffcf3f5a261dcc6bcfdf89bd790ebedfe6fd2ffffe7f1ceb5ffe7f8b4ffcf7ef5e9ff87cdffebedfe6fd2ffd7fdb255dae1eeecff70d2ffe6effe61d5f8e6effe61d5f8befcff7ddbaaebedfe58d8edbcfdf887cdffeeecff87cdffdefac26edcb8d5fcccebd973ebedfee5acf3fae7ffb8beffcef7ffb7befff5e9fffda5cefaf1b2ffaf81faf1b2fbb275ffe7f1feac9ef3f5a28cd99cd5fcccebd973faf1b26ddcb9d6f5ff62ddc6cef7ff6fdcb8dbf3fe59dcd2fae7ffb8beffc6ffd258dcd5c7ffd1dcdf79faf1b2ffaf81f3f5a2f4b76efae7ffffa8b5defac2f8d471bcfdf8cce483dbf3fe59dcd2dbf3fe59dcd2d5fcccebd973d5fcccf8d471fae7ff95c9ffdbf3fe63ddc5ebedfee5acf3e0f1ffdbaffcfce6ff98c9fefaf1b2feac9dd6f5ffa1c6ffe0f1ff55dae2ebedfe6fd2ffbcfdf870d1fff3f5a2fbb275faf1b29bd790f3f5a2fbb275f5e9ffaec2fefae7ffb8beffebedfee5acf3ffe7f1feac9ed5fcccebd973faf1b2fbb275f5e9ff96c9fff5e9ff87cdffebedfee5acf3faf1b2ffaf81f3f5a2f4b76effe5fcc2baffffe5fcc2bafffae7ffb8befff5e9ff87cdffd6f5ff62ddc6bcfdf870d1ffdefac255dbe1d5fcccebd973ffe7f1ffae82fae7ffb8befff5e9ff87cdffbcfdf870d1ffe7f8b47ddbaafaf1b29bd790d5fcccebd973d5fcccebd973e7f8b4ffcf7efaf1b29bd790d5fcccebd973defac2f8d471faf1b29bd790d5fcccebd973ebedfee5acf3ffe7f1daaffcd6f5ff62ddc6f5e9ff87cdffc6ffd258dcd5d7fdb255dae1e0f1ff55dae2fae7ffb8befffaf1b26ddcb9defac261dcc6dbf3fe59dcd2dbf3fe63ddc5d6f5ffa1c6ffcef7ff6fdcb8d5fccc58dcd4f3f5a2fbb275faf1b29bd790c7ffd158d8edfaf1b2ffaf81ebedfe6fd2fffee9e8f6a7dcfee9e5fda5cec7ffd2dcdf7adefac255dbe1e6effedcaffbbcfdf8cce483faf1b29bd790ffe7f1daaffcd6f5ffa1c6fffae7ffb8beffe0f1ffcfb5fff5e9ff87cdffdbf3feccb6fedefac261dcc6faf1b26ddcb9ffe7f1daaffcdefac2f8d471cef7ffb7beffffe7f1fbb276ffe7f1daaffce6effe61d5f8c6ffd2ffcf7bf5e9ffffa6c1ffe5fcffa8b5bcfdf870d1ffbefcff86cdfef3f5a28cd99cffe7f1daaffcfaf1b2ffaf81ebedfe6fd2ffe6effe61d5f8faf1b2fbb275d5fcccebd973befcffadc2fee7f8b4fbb276c6ffd2dbdf7affe7f1daaffcebedfef6a6dcebedfe6fd2ffe0f1ffc3bafffae7ffffa6c1fae7ffb8beffd5fcccf8d471ffe7f1feac9efaf1b2feac9dc6ffd255dae2eeecffefa9e7cef7ff94c9fff5e9ff87cdffd6f5ffc2baffbcfdf88bd99debedfef6a6dcbefcff8cd99cdefac2f8d471ffe7f1feac9ec3fde8abd383ebedfee5acf3befcff86cdfedefac259dcd4c6ffd2dbdf7afaf1b2ffaf81ebedfee5acf3ffe7f1daaffcf5e9fffda5cec7ffd1dcdf79ebedfef6a6dcf5e9ff87cdfffaf1b2fbb275f3f5a2fbb275fae7ffb8befffae7ffb8beffbcfdf89bd790ebedfef6a6dcffe7f1feac9ebcfdf870d1ffffe7f1daaffcebedfef6a6dcbefcff86cdfefaf1b2fbb275faf1b2ffaf81d5fcccebd973e7f8b4ffcf7ec3fde858d8eefaf1b26ddcb9faf1b2ffaf81d5fcccebd973faf1b2fbb275ffe7f1ceb5fffaf1b2ffaf81defac2f8d471fce6ffffa6c0d5fcccebd973faf1b2ffaf81defac26edcb8defac259dcd4ffe7f1daaffcbefcff8cd99cbcfdf887cdfffaf1b2fbb275f3f5a2fbb275cef7ff94c9ffdbf3fe59dcd2dbf3fe59dcd2dbf3fe63ddc5dbf3fe59dcd2bcfdf8cce483c6ffd2dbdf7afaf1b2ffaf81befcff8cd99cc7ffd1dcdf79e7f8b47ddbaafaf1b2fbb275d5fccc55dae1d5fcccebd973faf1b2fbb275f3f5a2fbb275f3f5a2fbb275defac2f8d471e0f1ffdbaffcffe7f1ceb5ffd5fccc61dcc7ffe7f1daaffce6effe61d5f8ebedfe6fd2ffe6effe55dae2d6f5ffa1c6ffc7ffd158dcd5bcfdf8cce483d6f5ff62ddc6faf1b29bd790ffe5fcffa8b5faf1b2fbb275ffe5fcffa8b5e5f9a9fbb275d6f5ff8dd99cffe7f1ceb5ffebedfe6fd2ffebedfee5acf3fae7ffffa6c1e0f1ffb8befff5e9ff87cdfff5e9ff87cdfffaf1b29bd790f3f5a28cd99cc3fde8eada73d5fcccebd973f3f5a28cd99cc6ffd261d5f8faf1b26ddcb9dbf3fe59dcd2c7ffd1ebda73bcfdf8cce483defac2f8d471dbf3feacc3fefee9e8f6a7dcebedfef6a6dcf5e9ffaec2febcfdf870d1fffae7ff95c9fffaf1b26ddcb9e7f8b4fbb276d5fcccebd973faf1b29bd790c6ffd255dae2fee9e8fbb275ffebd3ffa6befee9e8f6a7dcffe7f1fbb276defac2f8d471cef7ffb7beffebedfee5acf3befcff7ddbaad5fcccebd973c6ffd255dae2ffe5fcffa8b5defac2f8d471befcff86cdfebcfdf8cce483c3fde8cce484bffef1dbdf7ad6f5ffa1c6ffbcfdf870d1fffaf1b2fbb275faf1b28bd99ddbf3feccb6febefcff7ddbaafaf1b29bd790ffe5fca3c6fef3f5a2fbb275d5fcccebd973d5fcccf8d471defac2f8d471faf1b26ddcb9f5e9ffffa6c1ffe7f1daaffce0f1ffdbaffcffe7f1daaffcc6ffd258dcd5c6ffd2dbdf7af5e9ffffa6c1ffe5fcffa8b5e7f8b459dcd4bcfdf8cce483faf1b29bd790ffe5fcc2bafffaf1b28bd99dfce6ffb9befecef7ff94c9ffdefac255dbe1d5fcccebd973defac26edcb8f5e9ff87cdffdbf3fe59dcd2f5e9fffda5ceebedfee5acf3ffe7f1daaffcffe5fcffa8b5faf1b2ffaf81e5f9a9fbb275c7ffd1dcdf79dcf3ffceb5fff5e9ff87cdffebedfe6fd2fffaf1b2fbb275ffe7f1feac9ebcfdf870d1ffbcfdf870d1ffffe5fcc2baffbefcff8cd99cc6ffd258dcd5ebedfef6a6dcd5fcccf8d471defac26edcb8ffe7f1feac9ed6f5ffa1c6ffdefac255dbe1ebedfef6a6dcfaf1b2ffaf81d5fcccebd973ffe7f1daaffcdefac2f8d471ffe7f1daaffccdffc2f7d471e5f9a9fbb275faf1b2ffaf81fae7ffb8befffaf1b29bd790c6ffd258d8eed7fdb26edcb9faf1b29bd790f3f5a2f4b76ed5fcccebd973c6ffd258dcd5dbf3feccb6fedefac26edcb8faf1b2ffaf81d5fcccf8d471f3f5a2fbb275e7f8b4ffcf7efaf1b2ffaf81d5fcccebd973d6f5ffa1c6fffaf1b2fbb275d5fcccebd973defac2f8d471faf1b29bd790e7f8b47ddbaabcfdf8cce483ffe7f1daaffcf5e9ffffa6c1c6ffd2dbdf7af5e9fffda5cefae7ffb8beffffe5fcffa8b5e0f1ffdbaffce6effe59d8eed6f5ff62ddc6faf1b2ffaf81faf1b2ffaf81fee7f5feaaaad5fccc58dcd4defac255dbe1d5fccc58dcd4eeecff70d2fff5e9ff87cdfffae7ff95c9ffbcfdf870d1fffaf1b29bd790f3f5a2f4b76efaf1b29bd790f5e9fffda5cef3f5a2fbb275d5fcccebd973faf1b28bd99dbefcff86cdfebffef161d5f8ffe7f1daaffdffe7f1ceb5ffbcfdf887cdffc6ffd261d5f8ebedfee5acf3e5f9a958dcd4ebedfee5acf3ffe7f1ceb5ffffebd4cce484ffe9e2f7d471befcff7ddbaadbf3fe59dcd2d6f5ffa1c6ffd5fccc61dcc7c6ffd258dcd5bcfdf887cdffd6f5ffc2baffdefac2f8d471faf1b29bd790faf1b29bd790f3f5a2fbb275bcfdf870d1ffbefcff7ddbaabcfdf887cdfffaf1b2fbb275faf1b2ffaf81ebedfe6fd2ffd5fccc61dcc7c6ffd2dbdf7ad5fcccebd973ffebd4ffaaa8f3f5a28cd99cfaf1b29bd790defac259dcd4ffe5fcffa8b5faf1b2fbb275f3f5a261dcc6f5e9ffaec2fee5effe5fd6f7d5fcccebd973defac2f8d471faf1b2ffaf81d5fcccebd973ffe7f1daaffcfaf1b2ffaf81faf1b2fbb275f3f5a2fbb275d5fcccebd973e5f9a9fbb275d5fcccebd973faf1b2fbb275dbf3fe59dcd2d5fcccebd973faf1b2fbb275fae7ffb8beffdbf3fe59dcd2e5f9a9fbb275ffebd4ffa6c0f5e9ff87cdfff3f5a2fbb275faf1b29bd790c6ffd261d5f8defac2f8d471ffeadafda5ced5fccc61dcc7bcfdf870d1ffcdffc2eada73faf1b2fbb275bcfdf88bd99ddefac2f8d471faf1b2ffaf81d5fcccebd973faf1b29bd790d5fccc58dcd4ffe7f1daaffce0f1ffdbaffcfbe7ffb8befffaf1b2ffaf81f3f5a2fbb275defac255dbe1ffe7f1daaffcd5fccc61dcc7e0f1ffb8befff5e9fffda5cefae7ffaec2fef5e9fffda5cedbf3fe59dcd2ebedfe6fd2ffe6effe61d5f8faf1b29bd790ffeadafda5ceffe7f1daaffcf5e9ff87cdffcef7ffb7beffe0f1ffdbaffcbcfdf887cdfff5e9ffaec2fecef7ff94c9ffdcf3ff61dcc7f5e9fffda5ceffe7f1daaffcdbf3feb6bfffbefcff95c9ffffe7f1daaffcffe5fcffa8b5c6ffd258d8eedefac261dcc6defac2f8d471d5fccc58dcd4cef7ff8dd99bdefac255dbe1faf1b29bd790bcfdf887cdffd5fcccebd973d5fcccebd973faf1b2fbb275f3f5a2fbb275d5fcccebd973defac261dcc6e0f1ff55dae2bcfdf870d1fffaf1b29bd790befcff95c9ffbcfdf88bd99df5e9ffffa6c1ffeadafda5cec6ffd261d5f8faf1b2ffaf81ebedfef6a6dcfae7ffffa6c1f5e9ffffa6c1bcfdf887cdffdefac2f8d471befcff9cd78ffaf1b2fbb275fae7ffb8befff5e9ffffa6c1fae7ffb8befffaf1b2ffaf81fae7ffb8beffdbf3feb6bfffbefcff86cdfedbf3feacc3fedbf3fe59dcd2ffe7f1daaffdbcfdf870d1ffdbf3feb6bfffebedfee5acf3dbf3feccb6fef5e9ffffa6c1bcfdf8cce483f5e9fffda5cef3f5a2f4b76ed5fcccebd973e5effe5fd6f7ebedfe58d8edffebd4ffa6c0bcfdf887cdffe7f8b4ffcf7ebefcff7bdbabd5fccc58d8edfaf1b26ddcb9d5fccc61dcc7defac26edcb8faf1b29bd790ffe7f1daaffcffe5fcffa8b5f5e9fffda5cefaf1b2ffaf81e5f9a9fbb275cdffc2eada73fcf1a79bd78fe5f9a97ddbaaeeecff87cdfff5e9ffaec2fedefac255dbe1ffe7f1daaffcd5fcccebd973d6f5ffc2bafffaf1b29bd790faf1b2fbb275faf1b2ffaf81c6ffd258d8eefae7ffaec2feffe5fcffa8b5f3f5a2fbb275d5fcccebd973faf1b29bd790f3f5a28cd99cd5fcccebd973e5f9a9f4b76efae7ff95c9ffdcf3ffceb5ffffe7f1daaffcdbf3fe59dcd2cdffc2eada73faf1b28bd99dfaf1b2fbb275ffe7f1daaffcffebd4cce484ebedfee5acf3f3f5a2fbb275f3f5a2fbb275d5fcccebd973e7f8b47ddbaabffef1cce484dbf3fe59dcd2ebedfe6fd2ffc6ffd258d8eec3fde8cce484ffe7f1daaffcffe7f1daaffcfaf1b26ddcb9dcf3ff58dcd4f5e9ff87cdfff5e9fffda5ced5fccc58d8edffe7f1ceb5ffbcfdf870d1ffdbf3fe59dcd2e7f8b47ddbaac3fde8eada73c3fde8cce484d5fcccf8d471fcf1a78bd99dc6ffd258d8eefee9e8f6a7dcffe5fcc2bafff5e9ff87cdfffaf1b2feac9df3f5a2f4b76ee5f9a97ddbaaffebd4dbdf7ac7ffd160d5f8faf1b2fbb275bffef196c9fff5e9ffffa6c1faf1b29bd790e0f1ff55dae1ebedfe86cdffffe7f1dbaffcb7fff96fd2ffd6f5ffc3baffe6effe60d5f7ffe7f1dbaffcffe7f1fbb275b7fff9cde483cdffc2ebda73cdffc255dae1f2f5a28cd99cd7fdb26edcb9c7ffd158d8edffe7f1c3baffcdffc2ebda73cdffc2ebda73dcf3ffceb5ffe6effe60d5f7d7fdb255dae1fff19dffae81d7fdb26edcb9fff19dffae81ffe5fcffa8b5f5e9fffda5cffae7ffffa6c1f5e9fffda5cff2f5a2f4b76efff19dfbb275fff19dffae81cdf7ff95c9fffae7ff95c9ffc7ffd1dcdf79c7ffd160d5f7d7fdb26edcb9d7fdb258dcd5d7fdb2ffcf7ee5faa9ffcf7ecdffc2ebda73d7fdb2f7d471fff19d9cd78fdcf3ff6edcb9ffe7f1ffae81fff19dffae81ebedfeefa9e8ffe7f1c3baffcdffc258d8edc7ffd158dcd5c7ffd1f7d471ffe7f1feac9ec7ffd160d5f7fff19d9cd78fe0f1ffdbaffcfff19d9cd78fcdffc2ebda73d7fdb26edcb9cdffc2ebda73d7fdb258dcd5dcf3ff6edcb9b7fff986cdffb7fff986cdffdcf3ffc3bafffff19dfbb275fff19dffae81cdffc2ebda73fff19dfbb275ffe5fcffa8b5d7fdb258dcd5ffe7f1dbaffcc7ffd160d5f7d7fdb26edcb9dcf3ffaec2fef5e9fffda5cff5e9ffffa6c1ebedfeefa9e8bafff0cde483befcff86cdffd7fdb2ffcf7efff19dffae81fff19dffae81fff19d9cd78fcdffc258d8edd7fdb258dcd5c7ffd160d5f7dcf3ff58dcd5d6f5ffaec2feb7fff986cdffffe5fcffa8b5ffe7f1dbaffcbefcff86cdfffff19d9cd78fb7fff9cde483f5e9fffda5cfd6f5ffc3baffb7fff986cdffc7ffd160d5f7fff19d9cd78ffff19dfbb275f2f5a2fbb275befcff7cdbaabfffe7cde483feeadbffa6c1fff19dfbb275f2f5a2fbb275cdffc258dcd5d7fdb255dae1e0f1ffdbaffcb7fff9cde483bafff0dcdf79c7ffd160d5f7d7fdb26edcb9e6effe58d8edffe7f1dbaffcffe7f1dbaffcebedfeefa9e8fff19d8cd99cffe7f1dbaffcd7fdb2f7d471ffe5fcffa8b5f5e9fffda5cfdcf3ffaec2febefcffaec2fecdffc2ebda73fff19d9cd78fbefcff86cdffc7ffd1f7d471ffe5fcaec2fed7fdb2f7d471ebedfeefa9e8cdffc261dcc7ffe7f1dbaffcfae7ffffa6c1c7ffd1f7d471ffe7f1dbaffcdcf3ffc3bafff5e9ffffa6c1b7fff9cde483e6effeefa9e8fff19dffae81bafff0dcdf79dcf3ff58dcd5f5e9ffffa6c1bfffe758d8edfff19dffae81befcff86cdffc7ffd160d5f7f2f5a2fbb275ffe5fcffa8b5cdf7ff6edcb9ffe5fcffa8b5bfffe7cde483cdffc2ebda73f2f5a28cd99cfff19d8cd99cd7fdb2ffcf7efff19dfbb275fff19d9cd78fffe7f1dbaffcf5e9fffda5cfffe5fcc3baffebedfe86cdffebedfe86cdffd6f5ffc3baffd7fdb258dcd5c7ffd160d5f7c7ffd158dcd5fff19dffae81feeadbffa6c1fee9e8f6a6dcd7fdb26edcb9befcff86cdffffe5fcffa8b5fff19dfbb275f2f5a2fbb275ffe5fcffa8b5ebedfeefa9e8ebedfee5acf3befcff86cdffd7fdb26edcb9e0f1ffc3bafff5e9ff86cdffc7ffd160d5f7fff19d9cd78fffe7f1dbaffcf5e9fffda5cffae7ffb8befff5e9ffffa6c1befcffaec2feb7fff9cde483befcff7cdbaadcf3ff58dcd5ebedfe6fd2ffebedfeefa9e8f5e9fffda5cfdcf3ffceb5ffffe7f1dbaffcffe7f1dbaffcb7fff986cdfff2f5a2f4b76ee0f1ff55dae1dcf3ffaec2fee6effe60d5f7c7ffd158d8edfee9e8f6a6dcf2f5a2fbb275fff19dfbb275e5faa9ffcf7ee5faa97cdbaafff19d9cd78fc7ffd1dcdf79cdffc2ebda73feebd6dcdf79cdffc2ebda73fff19dffae81cdffc2ebda73cdffc258d8edd7fdb26edcb9fff19d9cd78ff5e9ff86cdffd6f5ff61dcc7dcf3ffceb5ffbefcff86cdfffff19dffae81d7fdb2f7d471ffe5fcffa8b5fff19dffae81e5faa961dcc7fae7ffb8beffb7fff96fd2ffbefcffaec2feeeecff86cdfff5e9ffffa6c1fff19dfbb275fff19dfbb275e5faa97cdbaaffe5fcffa8b5ffe7f1dbaffcb7fff96fd2ffe5faa9ffcf7ed7fdb261dcc7befcff9cd78fcdffc258d8edcdffc255dae1fff19dffae81ffe7f1c3baffcdffc2ebda73fff19d9cd78ffff19d9cd78ff2f5a2fbb275cdffc2ebda73ebedfe86cdffdcf3ffceb5fffeebd6cde483fff19dfbb275f5e9ffaec2febafff060d5f7ffe7f1dbaffcfae7ffffa6c1f5e9fffda5cfd6f5ff61dcc7e0f1ff55dae1c7ffd158dcd5fff19dffae81f2f5a2fbb275fff19d8cd99cbefcff86cdffbfffe7cde483c7ffd160d5f7fae7ffb8beffe5faa9ffcf7ebfffe7ebda73b7fff986cdffe6effedbaffcf5e9ffaec2fec7ffd1dcdf79d7fdb26edcb9fae7ff95c9ffebedfe6fd2ffffe7f1dbaffcf5e9fffda5cffae7ffffa6c1f5e9fffda5cfc7ffd158d8edc7ffd160d5f7d7fdb26edcb9dcf3ffc3bafff5e9ff86cdfffff19d9cd78ffae7ffb8beffebedfef6a6dcffe5fcc3baffebedfee5acf3befcff7cdbaab7fff9cde483feebd6ffa6c1fff19dfbb275e6effe55dae1dcf3ffceb5ffdcf3ff58dcd5eeecffefa9e8d6f5ffa3c5feffe7f1dbaffcffe5fcffa8b5fae7ff95c9fff2f5a2fbb275f5e9ff86cdffd6f5ff61dcc7cdffc2ebda73c7ffd1f7d471d7fdb26edcb9fff19dffae81befcff9cd78fcdffc2ebda73fff19dfbb275fff19dffae81d7fdb2f7d471cdffc2ebda73f5e9ffffa6c1c7ffd1f7d471fff19d9cd78ff2f5a2fbb275fff19dfbb275fff19d9cd78fcdf7ff6edcb9cdffc258d8edd7fdb2f7d471f2f5a261dcc7fff19dffae81d7fdb255dae1fff19d9cd78fb7fff96fd2ffdcf3ffaec2feffe7f1dbaffcb7fff96fd2ffc7ffd1f7d471c7ffd158dcd5ffe7f1dbaffcfff19dffae81d7fdb26edcb9ffe5fcffa8b5d7fdb2f7d471c7ffd1f7d471cdffc2ebda73cdffc2ebda73d7fdb258dcd5f5e9fffda5cffff19dffae81fff19dfbb275fff19dffae81dcf3ffceb5ffebedfe86cdffffe5fcc3baffe5faa97cdbaab7fff96fd2ffe6effe60d5f7f2f5a2f4b76ef5e9ffaec2fecdffc258dcd5d7fdb26edcb9fff19d9cd78febedfeefa9e8ebedfe58d8edffe7f1dbaffcebedfeefa9e8fee9e8efa9e8fff19dffae81befcff9cd78fffe7f1dbaffcf2f5a28cd99cdcf3ffc3baffdcf3ffaec2fecdffc2ebda73b7fff986cdfffee9e5fda5cffee9e8f6a6dccdffc2ffcf7e';
 const WRITE = '0000fa02-0000-1000-8000-00805f9b34fb';
 const NOTIFY = '0000fa03-0000-1000-8000-00805f9b34fb';
 const SERVICES = [0x00fa, 0xfa00, 0xae00, 0xfee9, 0xffe0, 0xfff0];
@@ -237,28 +249,24 @@ function writeGif(frames) {
 }
 
 // ---------- colour correction ----------
-// Intensity: LED panels tend to show mid-tones too bright, which looks washed out, so darken them.
-// Lightness: below 0 dims every colour evenly; above 0 lifts them. Black always stays black.
-// Only the display gets this version.
+// LED panels tend to show mid-tones too bright, which looks washed out, so darken them before
+// sending. Black and full brightness stay as they are. Only the display gets this version.
+const TONE = Array.from({ length: 256 }, (_, v) => Math.round(255 * (v / 255) ** 1.8));
 function correct(frames) {
-  const gamma = 1 + 1.6 * $('depth').value / 100;
-  const light = $('light').value / 100;
-  if (gamma === 1 && light === 0) return frames;
-  const lift = v => light < 0 ? v * (1 + light) : 1 - (1 - v) ** (1 + 2 * light);
-  const t = Array.from({ length: 256 }, (_, v) => Math.round(255 * lift((v / 255) ** gamma))), out = [];
+  const out = [];
   for (const f of frames) {
-    const px = f.px.map(v => t[v >> 16] << 16 | t[v >> 8 & 255] << 8 | t[v & 255]), last = out[out.length - 1];
+    const px = f.px.map(v => TONE[v >> 16] << 16 | TONE[v >> 8 & 255] << 8 | TONE[v & 255]), last = out[out.length - 1];
     if (last && last.x === f.x && last.px.every((v, i) => v === px[i])) last.ms += f.ms; else out.push({ ...f, px });
   }
   return out;
 }
 
 // ---------- name banner ----------
-const NAMES = "Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect".split(',');
+const NAMES = "Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect,Chespin,Quilladin,Chesnaught,Fennekin,Braixen,Delphox,Froakie,Frogadier,Greninja,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon,Litleo,Pyroar,Flabébé,Floette,Florges,Skiddo,Gogoat,Pancham,Pangoro,Furfrou,Espurr,Meowstic,Honedge,Doublade,Aegislash,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar,Binacle,Barbaracle,Skrelp,Dragalge,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha,Dedenne,Carbink,Goomy,Sliggoo,Goodra,Klefki,Phantump,Trevenant,Pumpkaboo,Gourgeist,Bergmite,Avalugg,Noibat,Noivern,Xerneas,Yveltal,Zygarde,Diancie,Hoopa,Volcanion,Rowlet,Dartrix,Decidueye,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable,Oricorio,Cutiefly,Ribombee,Rockruff,Lycanroc,Wishiwashi,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally,Minior,Komala,Turtonator,Togedemaru,Mimikyu,Bruxish,Drampa,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma,Magearna,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora,Meltan,Melmetal,Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie,Falinks,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue,Indeedee,Morpeko,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian,Zamazenta,Eternatus,Kubfu,Urshifu,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex,Wyrdeer,Kleavor,Ursaluna,Basculegion,Sneasler,Overqwil,Enamorus,Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri,Annihilape,Clodsire,Farigiraf,Dudunsparce,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur,Gimmighoul,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos,Pecharunt".split(',');
 // One pixel font for every name: 5 rows per letter, '#' is lit.
-const FONT = { "A": '.#./#.#/###/#.#/#.#', "B": '##./#.#/##./#.#/##.', "C": '.##/#../#../#../.##', "D": '##./#.#/#.#/#.#/##.', "E": '###/#../##./#../###', "F": '###/#../##./#../#..', "G": '.##/#../#.#/#.#/.##', "H": '#.#/#.#/###/#.#/#.#', "I": '#/#/#/#/#', "J": '..#/..#/..#/#.#/.#.', "K": '#.#/#.#/##./#.#/#.#', "L": '#../#../#../#../###', "M": '#...#/##.##/#.#.#/#...#/#...#', "N": '#..#/##.#/#.##/#..#/#..#', "O": '.#./#.#/#.#/#.#/.#.', "P": '##./#.#/##./#../#..', "Q": '.#./#.#/#.#/###/.##', "R": '##./#.#/##./#.#/#.#', "S": '.##/#../.#./..#/##.', "T": '###/.#./.#./.#./.#.', "U": '#.#/#.#/#.#/#.#/###', "V": '#.#/#.#/#.#/#.#/.#.', "W": '#...#/#...#/#.#.#/##.##/#...#', "X": '#.#/#.#/.#./#.#/#.#', "Y": '#.#/#.#/.#./.#./.#.', "Z": '###/..#/.#./#../###', "2": '##./..#/.#./#../###', ".": '././././#', "'": '#/#/././.', "-": '../../##/../..', " ": '././././.', "♀": '.#./#.#/.#./###/.#.', "♂": '.##/..#/.#./#.#/.#.' };
+const FONT = { "É": '..#/###/##./#../###', ":": './#/./#/.', "A": '.#./#.#/###/#.#/#.#', "B": '##./#.#/##./#.#/##.', "C": '.##/#../#../#../.##', "D": '##./#.#/#.#/#.#/##.', "E": '###/#../##./#../###', "F": '###/#../##./#../#..', "G": '.##/#../#.#/#.#/.##', "H": '#.#/#.#/###/#.#/#.#', "I": '#/#/#/#/#', "J": '..#/..#/..#/#.#/.#.', "K": '#.#/#.#/##./#.#/#.#', "L": '#../#../#../#../###', "M": '#...#/##.##/#.#.#/#...#/#...#', "N": '#..#/##.#/#.##/#..#/#..#', "O": '.#./#.#/#.#/#.#/.#.', "P": '##./#.#/##./#../#..', "Q": '.#./#.#/#.#/###/.##', "R": '##./#.#/##./#.#/#.#', "S": '.##/#../.#./..#/##.', "T": '###/.#./.#./.#./.#.', "U": '#.#/#.#/#.#/#.#/###', "V": '#.#/#.#/#.#/#.#/.#.', "W": '#...#/#...#/#.#.#/##.##/#...#', "X": '#.#/#.#/.#./#.#/#.#', "Y": '#.#/#.#/.#./.#./.#.', "Z": '###/..#/.#./#../###', "2": '##./..#/.#./#../###', ".": '././././#', "'": '#/#/././.', "-": '../../##/../..', " ": '././././.', "♀": '.#./#.#/.#./###/.#.', "♂": '.##/..#/.#./#.#/.#.' };
 // The banner sits at the bottom, except for these, where it would hide the face.
-const BANNER_ON_TOP = new Set([32,41,43,74,98,137,138,139,166,168,170,172,174,187,191,221,237,251,270,316,329,351,353,399,410,416,420,433,435,477,489,524,546,557,564,568,600,618,632]);
+const BANNER_ON_TOP = new Set([32,41,43,74,98,137,138,139,166,168,170,172,174,187,191,221,237,251,270,316,329,351,353,399,410,416,420,433,435,477,489,524,546,557,564,568,600,618,632,659,670,686,687,710,712,738,747,755,761,767,822,903,917,954,968,982,999]);
 const BANNER = { rows: 7, box: 0x000000, text: 0xffffff, room: 30, hold: 1000, step: 60 };
 
 function lettering(name) {
@@ -271,27 +279,47 @@ function lettering(name) {
   return { lit, width: x - 1 };
 }
 
+// Repeats a looping animation for a set time, with extra changes at the given moments. Very short
+// frames play wrongly on many displays, so changes closer than gap ms share one frame.
+function timeline(frames, total, moments, gap = 30) {
+  const edges = new Set([0, ...moments.filter(t => t > 0 && t < total)]), starts = []; let at = 0;
+  for (let i = 0; at < total; i = (i + 1) % frames.length) { starts.push([at, frames[i].px]); edges.add(at); at += frames[i].ms; }
+  const times = [];
+  for (const t of [...edges].sort((a, b) => a - b)) if (!times.length || (t - times[times.length - 1] >= gap && total - t >= gap)) times.push(t);
+  let n = 0;
+  return times.map((t, i) => {
+    while (n + 1 < starts.length && starts[n + 1][0] < t + 30) n++;
+    return { px: starts[n][1], at: t + 30, ms: (times[i + 1] ?? total) - t };
+  });
+}
+
 // Adds the banner position to each frame. A name that fits is centred and still. A longer one
 // waits, slides one pixel at a time until its end shows, then waits again.
 function withName(frames, id, wanted) {
   const { width } = lettering(NAMES[id - 1]), over = width - BANNER.room;
   if (over <= 0) return frames.map(f => ({ ...f, x: 1 + Math.floor(-over / 2) }));
-  const slid = BANNER.hold + over * BANNER.step, total = Math.min(12000, Math.max(slid + 1500, wanted));
-  const edges = new Set([0]), starts = []; let at = 0;
-  for (let i = 0; at < total; i = (i + 1) % frames.length) { starts.push([at, frames[i].px]); edges.add(at); at += frames[i].ms; }
-  for (let k = 0; k < over; k++) edges.add(BANNER.hold + k * BANNER.step);
-  // Very short frames play wrongly on many displays, so nearby changes share one frame.
-  const times = []; for (const t of [...edges].sort((a, b) => a - b)) if (!times.length || (t - times[times.length - 1] >= 30 && total - t >= 30)) times.push(t);
-  let n = 0;
-  return times.map((t, i) => {
-    const end = times[i + 1] ?? total;
-    while (n + 1 < starts.length && starts[n + 1][0] < t + 30) n++;
-    const moved = t + 30 <= BANNER.hold ? 0 : Math.min(over, Math.floor((t + 30 - BANNER.hold) / BANNER.step) + 1);
-    return { px: starts[n][1], ms: end - t, x: 1 - moved };
+  const total = Math.min(12000, Math.max(BANNER.hold + over * BANNER.step + 1500, wanted));
+  const steps = Array.from({ length: over }, (_, k) => BANNER.hold + k * BANNER.step);
+  return timeline(frames, total, steps).map(f => ({ px: f.px, ms: f.ms,
+    x: 1 - (f.at <= BANNER.hold ? 0 : Math.min(over, Math.floor((f.at - BANNER.hold) / BANNER.step) + 1)) }));
+}
+
+// Two rows at the bottom: a grey border, then a bar that fills until the name appears. The whole
+// bar is one colour at a time. done and whole are the time gone and the full wait, in ms.
+const BAR = { border: 0x6e6e6e, empty: 0x000000, colours: [[0.5, 0x8cf07a], [0.8, 0xffd93b], [1, 0xf03c3c]] };
+function withBar(frames, done, whole, length, gap) {
+  const moments = []; for (let k = 1; k < SIZE; k++) moments.push(k / SIZE * whole - done);
+  for (const [part] of BAR.colours) moments.push(part * whole - done);
+  return timeline(frames, length, moments, gap).map(f => {
+    const part = Math.min(1, (done + f.at) / whole), px = f.px.slice(), lit = Math.min(SIZE, Math.floor(part * SIZE) + 1);
+    const colour = BAR.colours.find(c => part < c[0])?.[1] ?? BAR.colours[BAR.colours.length - 1][1];
+    px.fill(BAR.border, (SIZE - 2) * SIZE, (SIZE - 1) * SIZE);
+    px.fill(BAR.empty, (SIZE - 1) * SIZE); px.fill(colour, (SIZE - 1) * SIZE, (SIZE - 1) * SIZE + lit);
+    return { px, ms: f.ms };
   });
 }
 
-// Draws the banner last, so Lightness and Intensity never change how it looks.
+// Draws the banner last, after the colour correction, so it is always pure black and white.
 function stamp(frames, id) {
   if (frames[0].x === undefined) return frames;
   const { lit } = lettering(NAMES[id - 1]), y0 = BANNER_ON_TOP.has(id) ? 0 : SIZE - BANNER.rows, out = [];
@@ -404,8 +432,8 @@ function* endlessShuffle(ids) {
 }
 
 // ---------- page ----------
-async function loadFrames(id, dark = false) {
-  const url = URL_BASE + id + '.gif';
+// Fetches a file once and keeps a copy on this phone.
+async function fetchSaved(url) {
   let store = null, reply = null;
   try { store = await caches.open('sprites'); reply = await store.match(url); } catch { /* no cache here */ }
   if (!reply) {
@@ -413,8 +441,39 @@ async function loadFrames(id, dark = false) {
     if (!reply.ok) throw new Error('download failed (' + reply.status + ')');
     try { await store?.put(url, reply.clone()); } catch { /* full */ }
   }
-  return readGif(new Uint8Array(await reply.arrayBuffer()), ...CROPS[id - 1], backgroundOf(id, dark), dark);  // a silhouette always needs a coloured background
+  return reply;
 }
+async function loadFrames(id, dark = false) {
+  const crop = CROPS[id - 1], back = backgroundOf(id, dark);  // a silhouette always needs a coloured background
+  if (id > 649) return readSheet(id, ...crop, back, dark);
+  return readGif(new Uint8Array(await (await fetchSaved(URL_BASE + id + '.gif')).arrayBuffer()), ...crop, back, dark);
+}
+// The fan-made sprites are one picture holding every frame, plus a list of where each frame is.
+async function readSheet(id, cropX, cropY, back, dark) {
+  const file = FAN_FILES[id - 650], folder = file.startsWith('e') ? 'exp/' : '', url = FAN_BASE + folder + id + file.replace(/^e/, '');
+  const [list, picture] = await Promise.all([fetchSaved(url + '.json').then(x => x.json()), fetchSaved(url + '.png').then(x => x.blob())]);
+  const image = await createImageBitmap(picture, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+  const g = canvas.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0);
+  const all = g.getImageData(0, 0, image.width, image.height).data, W = image.width;
+  const found = list.textures ? list.textures.flatMap(t => t.frames) : Array.isArray(list.frames) ? list.frames
+    : Object.entries(list.frames).map(([filename, f]) => ({ filename, ...f }));
+  const order = f => Number(f.filename.split('/').pop().replace(/\D/g, '')), out = [];
+  for (const f of found.sort((a, b) => order(a) - order(b))) {
+    const r = f.frame, whole = f.sourceSize ?? r; let { x: ox, y: oy } = f.spriteSourceSize ?? { x: 0, y: 0 };
+    if (ox + r.w > whole.w || oy + r.h > whole.h) ox = oy = 0;  // two files carry a wrong offset
+    const px = new Uint32Array(SIZE * SIZE);
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+      const sx = x + cropX - ox, sy = y + cropY - oy, at = ((r.y + sy) * W + r.x + sx) * 4;
+      const solid = sx >= 0 && sy >= 0 && sx < r.w && sy < r.h && all[at + 3] >= 128;
+      px[y * SIZE + x] = !solid ? back[y] : dark ? 0 : all[at] << 16 | all[at + 1] << 8 | all[at + 2];
+    }
+    const last = out[out.length - 1], ms = f.duration || 100;
+    if (last && last.px.every((v, i) => v === px[i])) last.ms += ms; else out.push({ px, ms });
+  }
+  return out;
+}
+
 let playing = 0;
 async function play(frames) {
   const me = ++playing, g = $('view').getContext('2d'), image = g.createImageData(SIZE, SIZE);
@@ -441,13 +500,17 @@ function setRunning(on) {
   tick();
   if (on) keepAwake(); else { lock?.release().catch(() => {}); lock = null; }
 }
-const ids = () => { const [a, b] = $('range').value.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); };
-const seconds = () => Math.min(3600, Math.max(15, Number($('secs').value) || 15));
+const ids = () => {
+  if ($('range').value === 'animated') return Array.from({ length: 1025 }, (_, i) => i + 1).filter(i => !STILL.has(i));
+  const [a, b] = $('range').value.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); };
+const seconds = () => Math.min(3600, Math.max(3, Number($('secs').value) || 15));
 
 const revealTime = () => Math.min(60, Math.max(3, Number($('reveal').value) || 5));
 const whoMode = () => $('who').getAttribute('aria-pressed') === 'true';
 // Silhouettes only ever apply inside the guessing mode, whatever the toggle says.
 const silhouettes = () => whoMode() && $('dark').getAttribute('aria-pressed') === 'true';
+
+const barOn = () => whoMode() && $('bar').getAttribute('aria-pressed') === 'true';
 
 // Countdown to the next change: { at, from, name } while something is on the display.
 let change = null;
@@ -470,22 +533,35 @@ async function start() {
   } catch (error) { say(error.name === 'NotFoundError' ? 'No display chosen. Is it on, and the iDotMatrix app closed?' : 'Bluetooth: ' + error.message); return; }
   const me = ++run, alive = () => me === run;
   setRunning(true); say('Connecting to ' + device.name + '...');
-  let shown = null, sent = 0, speed = 5000, current = null, misses = 0;
+  let shown = null, sent = 0, phase = 0, speed = 5000, current = null, misses = 0;
   // One turn is { id, named, frames }. In Who's That Pokemon? mode each one gets two turns.
   const title = turn => turn.named ? '#' + turn.id + ' ' + NAMES[turn.id - 1] : whoMode() ? "Who's that Pokémon?" : '#' + turn.id + ' ' + NAMES[turn.id - 1];
   const lasts = turn => (turn.named ? revealTime() : seconds()) * 1000;
   const load = async turn => { turn.frames = await loadFrames(turn.id, !turn.named && silhouettes()); };
-  const look = turn => turn.named ? withName(turn.same ? from(turn.frames, performance.now() - sent) : turn.frames, turn.id, lasts(turn) + 2000) : turn.frames;
+  // A bar can't be drawn on its own, so it is part of the animation. Waits over 30 s are sent in pieces.
+  const PIECE = 30000;
+  const look = (turn, again) => {
+    const now = performance.now(), start = again || turn.same ? phase + now - sent : 0, frames = from(turn.frames, start);
+    turn.until = Infinity; turn.start = start;
+    if (turn.named) return withName(frames, turn.id, lasts(turn) + 2000);
+    if (!barOn()) return frames;
+    const whole = lasts(turn), done = again ? Math.min(whole, now - shown) : 0, need = whole - done + 3000;
+    if (need > PIECE) turn.until = PIECE - 3000;
+    for (const gap of [30, 90, 150, 250]) {  // big ones drop a few frames to keep the upload short
+      const made = withBar(frames, done, whole, Math.min(need, PIECE), gap);
+      if (gap === 250 || writeGif(correct(made)).length < 64000) return made;
+    }
+  };
   // Uploads one turn, retrying if needed. True once shown, false if given up or stopped.
-  const send = async turn => {
+  const send = async (turn, again = false) => {
     for (let failures = 0; alive() && failures < 5;) {
       try { await inTurn(openPipe); }
       catch (error) { if (error.fatal) throw error; if (!alive()) return false; say('Lost the display (' + error.message + '). Trying again...'); await pause(5000); continue; }
       await load(turn);  // the toggles may have changed since it was prepared
-      const frames = look(turn), gif = writeGif(stamp(correct(frames), turn.id)), began = performance.now();
+      const frames = look(turn, again), gif = writeGif(stamp(correct(frames), turn.id)), began = performance.now();
       try {
         if (!await upload(gif, alive)) return false;
-        sent = performance.now();
+        sent = performance.now(); phase = turn.start; turn.until += sent;
         const took = Math.max(1, sent - began); speed = gif.length / took * 1000; misses = 0; wayWorked = true;
         say(title(turn) + ' · ' + (canAnswer ? 'confirmed ' : 'sent ') + Math.ceil(gif.length / 1024) + ' KB in ' + (took / 1000).toFixed(1) + ' s'
           + (canAnswer && WAYS[way].quick ? ' (quick)' : ''));
@@ -511,11 +587,12 @@ async function start() {
     while (alive() && shown !== null) {
       if (turn.named && !whoMode()) return;  // the mode was switched off while waiting
       change = { from: shown, at: shown + lasts(current), name: turn.named }; tick();
-      if (!reason) await pause(change.at - size / speed * 1000 - performance.now());
-      const why = reason; reason = null;
+      const due = change.at - size / speed * 1000, piece = current.until < due ? current.until : Infinity;
+      if (!reason) await pause(Math.min(due, piece) - performance.now());
+      const why = reason ?? (piece < due ? 'again' : null); reason = null;
       if (why === 'time') continue;     // a time or the mode changed: work out the wait again
       if (why !== 'again') break;       // time is up, or Next was tapped
-      await send({ ...current, same: false });  // the look changed: resend this one
+      await send(current, true);  // the look changed, or the bar needs its next piece: resend this one
       await measure();
     }
     reason = null;
@@ -542,7 +619,7 @@ async function preview(id) {
   try {
     say('Loading...'); previewed = id;
     if (whoMode()) {  // a short round: guess first, then the name
-      play(await loadFrames(id, silhouettes())); say("Who's that Pokémon? · preview only");
+      const hidden = await loadFrames(id, silhouettes()); play(barOn() ? withBar(hidden, 0, 3000, 3000) : hidden); say("Who's that Pokémon? · preview only");
       const mine = playing; await sleep(3000); if (mine !== playing || running) return;
       play(stamp(withName(await loadFrames(id), id, 5000), id));
     } else play(await loadFrames(id));
@@ -557,35 +634,29 @@ $('colour').onclick = () => {
   $('colour').setAttribute('aria-pressed', on); keep('colour', on);
   if (running) nudge('again'); else if (previewed) preview(previewed);
 };
-$('secs').onchange = () => { $('secs').value = seconds(); keep('secs', seconds()); if (running) nudge('time'); };
+$('secs').onchange = () => { $('secs').value = seconds(); keep('secs', seconds()); if (running) nudge(barOn() ? 'again' : 'time'); };
 $('reveal').onchange = () => { $('reveal').value = revealTime(); keep('reveal', revealTime()); if (running) nudge('time'); };
 $('who').onclick = () => {
-  const on = !whoMode(), wasDark = silhouettes();
-  $('who').setAttribute('aria-pressed', on); $('dark').disabled = !on; keep('who', on);
-  // On: start a fresh round. Off: a silhouette must turn back into the normal picture at once.
-  if (running) nudge(on ? 'next' : wasDark ? 'again' : 'time'); else if (previewed) preview(previewed);
+  const on = !whoMode(), special = silhouettes() || barOn();
+  $('who').setAttribute('aria-pressed', on); $('dark').disabled = $('bar').disabled = !on; keep('who', on);
+  // On: start a fresh round. Off: the normal picture must come back at once.
+  if (running) nudge(on ? 'next' : special ? 'again' : 'time'); else if (previewed) preview(previewed);
 };
-$('dark').onclick = () => {
-  const on = $('dark').getAttribute('aria-pressed') === 'false';
-  $('dark').setAttribute('aria-pressed', on); keep('dark', on);
+for (const name of ['dark', 'bar']) $(name).onclick = () => {
+  const on = $(name).getAttribute('aria-pressed') === 'false';
+  $(name).setAttribute('aria-pressed', on); keep(name, on);
   if (running) nudge('again'); else if (previewed) preview(previewed);
 };
 $('range').onchange = () => keep('range', $('range').value);
-const label = () => { $('depthNow').textContent = $('depth').value + '%'; const v = Number($('light').value); $('lightNow').textContent = (v > 0 ? '+' : '') + v; };
-for (const name of ['light', 'depth']) {
-  $(name).oninput = label;
-  $(name).onchange = () => { keep(name, $(name).value); if (running) nudge('again'); };
-}
-try { kept.depth ??= localStorage.getItem('depth'); } catch { /* from an earlier version */ }
-for (const name of ['secs', 'reveal', 'range', 'depth', 'light']) if (kept[name]) $(name).value = kept[name];
-if (kept.who) { $('who').setAttribute('aria-pressed', true); $('dark').disabled = false; }
+for (const name of ['secs', 'reveal', 'range']) if (kept[name]) $(name).value = kept[name];
+if (kept.who) { $('who').setAttribute('aria-pressed', true); $('dark').disabled = $('bar').disabled = false; }
+if (kept.bar === false) $('bar').setAttribute('aria-pressed', false);
 if (kept.dark) $('dark').setAttribute('aria-pressed', true);
 if (kept.colour === false) $('colour').setAttribute('aria-pressed', false);
-label();
 
 // ---------- gallery and saving ----------
 const cropped = async id => writeGif(await loadFrames(id));
-const nameOf = id => String(id).padStart(3, '0') + '.gif';
+const nameOf = id => String(id).padStart(4, '0') + '.gif';
 let links = [];
 $('close').onclick = () => $('gallery').close();
 const watcher = new IntersectionObserver(items => {
@@ -640,7 +711,7 @@ $('zip').onclick = async () => {
 // Lets the installed app open without a connection, and asks the phone not to clear saved sprites.
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
-window.__test = { withName, stamp, from, NAMES, lettering, BANNER_ON_TOP, loadFrames, correct, readGif, writeGif, packets, endlessShuffle, CROPS, backgroundOf };
+window.__test = { withBar, ids, withName, stamp, from, NAMES, lettering, BANNER_ON_TOP, loadFrames, correct, readGif, writeGif, packets, endlessShuffle, CROPS, backgroundOf };
 }
 </script>
 </body>
